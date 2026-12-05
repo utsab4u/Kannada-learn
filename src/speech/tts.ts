@@ -67,7 +67,7 @@ export function stopSpeaking(): void {
 
 function playFile(src: string): Promise<boolean> {
   return new Promise((resolve) => {
-    const audio = new Audio(src.startsWith('/') ? src : `/${src}`);
+    const audio = new Audio(`${import.meta.env.BASE_URL}${src.replace(/^\//, '')}`);
     currentAudio = audio;
     audio.onended = () => resolve(true);
     audio.onerror = () => resolve(false);

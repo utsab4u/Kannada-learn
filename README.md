@@ -1,5 +1,7 @@
 # Namma Kannada Quest 🗣️🛺
 
+**Play it: https://utsab4u.github.io/Kannada-learn/** (open it in Chrome and allow the microphone)
+
 A voice-first RPG for learning **spoken Bengaluru Kannada**. No reading or writing needed: you listen, speak and talk your way through 260 levels in 10 worlds based on everyday life in Bengaluru. You'll order at a darshini, haggle with auto drivers, shop at KR Market and chat in Cubbon Park.
 
 ## Quick start
@@ -15,6 +17,8 @@ Open it in **Chrome**, the only mainstream browser with Kannada (`kn-IN`) speech
 npm run typecheck    # tsc --noEmit
 npm run build        # production build → dist/
 ```
+
+Every push to `main` deploys to GitHub Pages through `.github/workflows/pages.yml`. The build uses relative asset paths (`base: './'`), so it works under `/Kannada-learn/`.
 
 ## How it plays
 
