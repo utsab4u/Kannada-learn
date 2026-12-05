@@ -1,0 +1,10 @@
+{
+  "name": "Namma Kannada Quest",
+  "short_name": "Kannada Quest",
+  "description": "Voice-first RPG for learning spoken Bengaluru Kannada.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14121f",
+  "theme_color": "#14121f",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

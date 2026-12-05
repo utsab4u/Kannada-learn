@@ -1,0 +1,197 @@
+import { useMemo, useState } from 'react';
+import { getDialogue, getItem, getScenario, getWorld } from '../content';
+import { describeKind, LEVELS } from '../engine/levels';
+import { completionReward, dayKey, levelFromXp, liveStreak, starsFor } from '../engine/xp';
+import { sttSupported } from '../speech/recognizer';
+import { isLevelUnlocked, useGame } from '../store/game';
+import type { Level } from '../types';
+import { Icon, KIND_ICON, Stars } from '../components/ui';
+import type { Route } from './routes';
+import { DrillMode } from './modes/DrillMode';
+import { FreeTalkMode } from './modes/FreeTalkMode';
+import { MissionMode } from './modes/MissionMode';
+import type { ModeOutcome } from './modes/types';
+
+interface Summary {
+  readonly outcome: ModeOutcome;
+  readonly stars: number;
+  readonly firstClear: boolean;
+  readonly xp: number;
+  readonly coins: number;
+  readonly levelUp?: number;
+  readonly streak: number;
+  readonly streakUp: boolean;
+}
+
+/** Runs one level: intro card → game mode → results with rewards. */
+export function LevelScreen({ level, go, practice = false }: { level: Level; go: (r: Route) => void; practice?: boolean }) {
+  const world = getWorld(level.world);
+  const [phase, setPhase] = useState<'intro' | 'play' | 'result'>('intro');
+  const [summary, setSummary] = useState<Summary>();
+  const [run, setRun] = useState(0);
+
+  const onFinish = (outcome: ModeOutcome) => {
+    const s = useGame.getState();
+    const today = dayKey(new Date());
+    const beforeLevel = levelFromXp(s.xp).level;
+    const beforeStreak = liveStreak(s.streak, today);
+    const stars = outcome.passed ? Math.max(1, starsFor(outcome.accuracy)) : 0;
+    const firstClear = practice ? false : s.completeLevel(level.id, outcome.accuracy, stars);
+    const reward = stars > 0 ? completionReward(stars, firstClear, level.kind === 'boss') : { xp: 0, coins: 0 };
+    const xp = outcome.xp + (practice ? 0 : reward.xp);
+    const coins = practice ? Math.round(outcome.correct) : reward.coins;
+    s.award(xp, coins);
+    const after = useGame.getState();
+    const afterLevel = levelFromXp(after.xp).level;
+    const streak = liveStreak(after.streak, today);
+    setSummary({ outcome, stars, firstClear, xp, coins, levelUp: afterLevel > beforeLevel ? afterLevel : undefined, streak, streakUp: streak > beforeStreak });
+    setPhase('result');
+  };
+
+  if (phase === 'intro') return <Intro level={level} practice={practice} onStart={() => setPhase('play')} onBack={() => go(practice ? { name: 'map' } : { name: 'world', world: level.world })} />;
+
+  if (phase === 'play') {
+    const props = { level, world, onFinish };
+    return (
+      <div className="screen play" style={{ ['--world' as string]: world.color }}>
+        <div className="play-top">
+          <button className="icon-btn" onClick={() => go(practice ? { name: 'map' } : { name: 'world', world: level.world })} aria-label="Quit level">
+            <Icon name="cross" />
+          </button>
+          <span className="play-title">
+            <Icon name={KIND_ICON[level.kind]} size={16} /> {level.title}
+          </span>
+        </div>
+        {level.kind === 'mission' || level.kind === 'boss' ? <MissionMode key={run} {...props} /> : level.kind === 'freetalk' ? <FreeTalkMode key={run} {...props} /> : <DrillMode key={run} {...props} />}
+      </div>
+    );
+  }
+
+  return (
+    <Result
+      level={level}
+      summary={summary!}
+      practice={practice}
+      go={go}
+      onRetry={() => {
+        setRun(run + 1);
+        setPhase('play');
+      }}
+    />
+  );
+}
+
+function Intro({ level, practice, onStart, onBack }: { level: Level; practice: boolean; onStart: () => void; onBack: () => void }) {
+  const world = getWorld(level.world);
+  const dialogue = level.dialogueId ? getDialogue(level.dialogueId) : undefined;
+  const scenario = level.scenarioId ? getScenario(level.scenarioId) : undefined;
+  const preview = useMemo(
+    () =>
+      level.itemIds
+        .slice(0, 8)
+        .map((id) => getItem(id)?.en)
+        .filter(Boolean),
+    [level],
+  );
+
+  return (
+    <div className="screen intro" style={{ ['--world' as string]: world.color }}>
+      <button className="icon-btn back" onClick={onBack} aria-label="Back">
+        <Icon name="back" />
+      </button>
+      <div className={`intro-badge kind-${level.kind}`}>
+        <Icon name={KIND_ICON[level.kind]} size={40} />
+      </div>
+      <div className="intro-kicker">{practice ? 'Daily practice' : `${world.name} · Level ${level.number}`}</div>
+      <h1>{level.title}</h1>
+      {level.hard && <div className="tag tag-hard">Hard remix</div>}
+      <p className="intro-desc">{describeKind(level.kind)}</p>
+      {(dialogue || scenario) && (
+        <div className="scene">
+          <b>
+            {(dialogue ?? scenario)!.npcName} · {(dialogue ?? scenario)!.npcRole}
+          </b>
+          <p>{(dialogue ?? scenario)!.setting}</p>
+        </div>
+      )}
+      {preview.length > 0 && level.kind === 'learn' && (
+        <div className="preview">
+          <div className="fb-label">You will learn to say</div>
+          <div className="chips">
+            {preview.map((p) => (
+              <span key={p} className="chip">
+                {p}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      {!sttSupported() && (
+        <div className="warn">This browser can't recognise Kannada speech. Use Chrome or Edge for voice, or type romanised Kannada (e.g. "namaskaara").</div>
+      )}
+      <button className="btn btn-primary btn-wide btn-big" onClick={onStart} autoFocus>
+        <Icon name="play" size={18} /> Start
+      </button>
+      <div className="intro-hint">Tip: use headphones, and press Space to talk.</div>
+    </div>
+  );
+}
+
+function Result({ level, summary, practice, go, onRetry }: { level: Level; summary: Summary; practice: boolean; go: (r: Route) => void; onRetry: () => void }) {
+  const world = getWorld(level.world);
+  const progress = useGame((s) => s.progress);
+  const unlockAll = useGame((s) => s.settings.unlockAll);
+  const next = LEVELS.find((l) => l.number === level.number + 1);
+  const canNext = !practice && next && isLevelUnlocked(next.id, progress, unlockAll);
+  const { outcome, stars } = summary;
+  const won = stars > 0;
+
+  return (
+    <div className="screen result" style={{ ['--world' as string]: world.color }}>
+      <div className={`result-head ${won ? 'won' : 'lost'}`}>
+        <h1>{won ? (level.kind === 'boss' ? 'Boss defeated!' : 'Level cleared!') : 'Not this time'}</h1>
+        <Stars n={stars} size={40} />
+        <p>{outcome.summary}</p>
+      </div>
+      <div className="result-grid">
+        <div className="stat">
+          <span className="stat-num">{Math.round(outcome.accuracy * 100)}%</span>
+          <span className="stat-label">{level.kind === 'timed' ? 'of target' : 'accuracy'}</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">+{summary.xp}</span>
+          <span className="stat-label">XP</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">+{summary.coins}</span>
+          <span className="stat-label">coins</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">
+            <Icon name="flame" size={20} className="flame" /> {summary.streak}
+          </span>
+          <span className="stat-label">{summary.streakUp ? 'streak extended!' : 'day streak'}</span>
+        </div>
+      </div>
+      {summary.levelUp && <div className="banner">Level up! You are now level {summary.levelUp}.</div>}
+      {summary.firstClear && level.kind === 'boss' && next && next.world !== level.world && (
+        <div className="banner">New world unlocked: {getWorld(next.world).name}!</div>
+      )}
+      {!won && <p className="muted">Clear with at least 55% to earn a star. Words you missed will come back in reviews.</p>}
+      <div className="result-actions">
+        <button className="btn" onClick={onRetry}>
+          <Icon name="repeat" size={16} /> Retry
+        </button>
+        {canNext ? (
+          <button className="btn btn-primary" onClick={() => go({ name: 'level', levelId: next!.id })} autoFocus>
+            Next level
+          </button>
+        ) : (
+          <button className="btn btn-primary" onClick={() => go(practice ? { name: 'map' } : { name: 'world', world: level.world })} autoFocus>
+            Continue
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
