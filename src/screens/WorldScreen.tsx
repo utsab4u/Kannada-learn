@@ -5,6 +5,7 @@ import { isCleared, isLevelUnlocked, useGame } from '../store/game';
 import type { WorldId } from '../types';
 import { Icon, KIND_ICON, Stars } from '../components/ui';
 import { TopBar } from '../components/TopBar';
+import { t } from '../i18n';
 import type { Route } from './routes';
 
 /** A world's 26-level path. */
@@ -49,13 +50,13 @@ export function WorldScreen({ worldId, go }: { worldId: WorldId; go: (r: Route) 
                 className={`node node-${l.kind} ${unlocked ? '' : 'node-locked'} ${isCurrent ? 'node-current' : ''} ${stars ? 'node-done' : ''}`}
                 onClick={() => unlocked && go({ name: 'level', levelId: l.id })}
                 disabled={!unlocked}
-                aria-label={`Level ${l.number}: ${l.title}${unlocked ? '' : ' (locked)'}`}
+                aria-label={`${t('Level {n}', { n: l.number })}: ${l.title}${unlocked ? '' : ` (${t('locked')})`}`}
               >
                 <Icon name={unlocked ? KIND_ICON[l.kind] : 'lock'} size={l.kind === 'boss' ? 34 : 24} />
               </button>
               <div className="node-label">
                 <span className="node-num">{l.number}</span> {l.title}
-                {l.hard && <span className="tag tag-hard">hard</span>}
+                {l.hard && <span className="tag tag-hard">{t('hard')}</span>}
                 {stars > 0 && <Stars n={stars} size={12} />}
               </div>
             </div>

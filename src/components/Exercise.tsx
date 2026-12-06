@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { evaluate, type EvalResult, type Verdict } from '../engine/evaluate';
 import { answerXp, HINT_COST } from '../engine/xp';
+import { t } from '../i18n';
 import { useGame } from '../store/game';
 import type { BuildPrompt, VocabItem } from '../types';
 import { itemPatterns, useCountdown, useSlotFilter, useSpeaker, useSpeaking, type PlayParams } from '../ui/hooks';
 import { Feedback } from './NpcCard';
 import { SpeakInput } from './SpeakInput';
-import { Icon, TimerBar } from './ui';
+import { Breakdown, Icon, TimerBar } from './ui';
 
 /** One drill exercise. */
 export type ExerciseSpec =
@@ -115,33 +116,41 @@ export function Exercise({
 
       {spec.type === 'repeat' && (
         <div className="prompt">
-          <div className="prompt-kicker">New · listen and repeat</div>
+          <div className="prompt-kicker">{t('New · listen and repeat')}</div>
           <div className="prompt-en">{spec.item.en}</div>
           <PlayRow onPlay={(slow) => void say({ kn: spec.item.kn, audio: spec.item.audio }, slow)} />
           <div className="prompt-tr">{spec.item.tr}</div>
+          <Breakdown tr={spec.item.tr} />
           {spec.item.note && <div className="prompt-note">{spec.item.note}</div>}
         </div>
       )}
 
       {spec.type === 'translate' && (
         <div className="prompt">
-          <div className="prompt-kicker">Say it in Kannada</div>
+          <div className="prompt-kicker">{t('Say it in Kannada')}</div>
           <div className="prompt-en">{spec.item.en}</div>
-          {hint ? <div className="prompt-tr">{spec.item.tr}</div> : <HintButton free={hintFree} coins={coins} onClick={takeHint} />}
+          {hint ? (
+            <>
+              <div className="prompt-tr">{spec.item.tr}</div>
+              <Breakdown tr={spec.item.tr} />
+            </>
+          ) : (
+            <HintButton free={hintFree} coins={coins} onClick={takeHint} />
+          )}
         </div>
       )}
 
       {spec.type === 'build' && (
         <div className="prompt">
-          <div className="prompt-kicker">Build your own sentence</div>
+          <div className="prompt-kicker">{t('Build your own sentence')}</div>
           <div className="prompt-en">{spec.prompt.en}</div>
-          {hint ? <div className="prompt-tr">e.g. {spec.prompt.model}</div> : <HintButton free={hintFree} coins={coins} onClick={takeHint} />}
+          {hint ? <div className="prompt-tr">{t('e.g. {model}', { model: spec.prompt.model })}</div> : <HintButton free={hintFree} coins={coins} onClick={takeHint} />}
         </div>
       )}
 
       {spec.type === 'listen' && (
         <div className="prompt">
-          <div className="prompt-kicker">What does this mean?</div>
+          <div className="prompt-kicker">{t('What does this mean?')}</div>
           <PlayRow big onPlay={(slow) => void say({ kn: spec.item.kn, audio: spec.item.audio }, slow)} />
           <div className="choices">
             {options.map((o) => {
@@ -171,7 +180,7 @@ export function Exercise({
           modelTr={model.tr}
           modelKn={model.kn}
           audio={item?.audio}
-          note={judged.timeUp ? "Time's up! Speed comes with practice." : spec.type === 'build' ? spec.prompt.note : item?.note}
+          note={judged.timeUp ? t("Time's up! Speed comes with practice.") : spec.type === 'build' ? spec.prompt.note : item?.note}
           rate={params.rate}
           xp={judged.verdict === 'wrong' ? undefined : answerXp(judged.verdict, combo, hint && !hintFree)}
           onRetry={
@@ -193,13 +202,13 @@ function PlayRow({ onPlay, big = false }: { onPlay: (slow: boolean) => void; big
   const speaking = useSpeaking();
   return (
     <div className={`play-row ${big ? 'play-big' : ''} ${speaking ? 'is-speaking' : ''}`}>
-      <button className="btn-round" onClick={() => onPlay(false)} aria-label="Play" title="Play">
+      <button className="btn-round" onClick={() => onPlay(false)} aria-label={t('Play')} title={t('Play')}>
         <Icon name="speaker" size={big ? 34 : 24} />
       </button>
-      <button className="btn-round btn-round-sm" onClick={() => onPlay(true)} aria-label="Play slowly" title="Play slowly">
+      <button className="btn-round btn-round-sm" onClick={() => onPlay(true)} aria-label={t('Play slowly')} title={t('Play slowly')}>
         <Icon name="slow" size={18} />
       </button>
-      <span className="play-hint">slow</span>
+      <span className="play-hint">{t('slow')}</span>
     </div>
   );
 }
@@ -207,7 +216,7 @@ function PlayRow({ onPlay, big = false }: { onPlay: (slow: boolean) => void; big
 function HintButton({ free, coins, onClick }: { free: boolean; coins: number; onClick: () => void }) {
   return (
     <button className="link hint-btn" onClick={onClick} disabled={!free && coins < HINT_COST}>
-      <Icon name="bulb" size={14} /> {free ? 'Show hint' : `Hint (${HINT_COST} coins)`}
+      <Icon name="bulb" size={14} /> {free ? t('Show hint') : t('Hint ({n} coins)', { n: HINT_COST })}
     </button>
   );
 }

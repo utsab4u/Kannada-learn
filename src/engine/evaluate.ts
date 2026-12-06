@@ -2,6 +2,7 @@
  * Spoken-answer evaluation: fuzzy phonetic matching of recogniser alternatives
  * against every accepted expansion, plus word-level diagnostics for feedback.
  */
+import { t } from '../i18n';
 import { expandPatterns, type Candidate, type SlotFilter } from './patterns';
 import { compact, infixDistance, phoneticKey, similarity, editDistance } from './phonetics';
 
@@ -131,15 +132,15 @@ function buildTips(verdict: Verdict, diff: readonly WordDiff[], extraChars: numb
   const near = diff.filter((d) => d.status === 'near');
   const wrongWords = diff.filter((d) => d.status === 'missing' && d.heardAs);
   const absent = diff.filter((d) => d.status === 'missing' && !d.heardAs).map((d) => d.word);
-  if (absent.length) tips.push(`Missing: ${absent.map((w) => `"${w}"`).join(', ')}`);
-  for (const d of wrongWords.slice(0, 2)) tips.push(`Expected "${d.word}" — that part sounded different. It changes the meaning!`);
+  if (absent.length) tips.push(t('Missing: {words}', { words: absent.map((w) => `"${w}"`).join(', ') }));
+  for (const d of wrongWords.slice(0, 2)) tips.push(t('Expected "{w}" — that part sounded different. It changes the meaning!', { w: d.word }));
   for (const d of near.slice(0, 2)) {
-    tips.push(`"${d.word}" sounded like "${d.heardAs}" — listen again and match the sounds.`);
+    tips.push(t('"{w}" sounded like "{h}" — listen again and match the sounds.', { w: d.word, h: d.heardAs ?? '' }));
   }
   if (verdict !== 'wrong' && extraChars > 3 && !absent.length && !wrongWords.length) {
-    tips.push(`Extra words are fine in real conversation, but the core is: "${best?.text}".`);
+    tips.push(t('Extra words are fine in real conversation, but the core is: "{core}".', { core: best?.text ?? '' }));
   }
-  if (verdict === 'wrong' && !tips.length) tips.push('That didn’t match what fits here. Listen to the model answer and try again.');
+  if (verdict === 'wrong' && !tips.length) tips.push(t('That didn’t match what fits here. Listen to the model answer and try again.'));
   return tips;
 }
 
@@ -152,7 +153,7 @@ export function evaluate(alternatives: readonly string[], patterns: readonly str
   const heardCompacts = heardList.map((h) => compact(phoneticKey(h))).filter(Boolean);
   const candidates = expandPatterns(patterns, opts.slotFilter, opts.slotFilterKey, heardList);
   if (!heardList.length || !candidates.length) {
-    return { verdict: 'wrong', score: 0, heard: heardList[0] ?? '', diff: [], extraChars: 0, tips: ['I didn’t catch anything — tap the mic and speak clearly.'] };
+    return { verdict: 'wrong', score: 0, heard: heardList[0] ?? '', diff: [], extraChars: 0, tips: [t('I didn’t catch anything — tap the mic and speak clearly.')] };
   }
   // 1) Rank all (heard, candidate) pairs by whole-utterance similarity.
   const scored: { heard: string; ck: string; cand: Candidate; score: number }[] = [];

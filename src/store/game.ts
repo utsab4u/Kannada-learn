@@ -10,7 +10,7 @@ import { dayKey, FREEZE_COST, touchStreak, type Streak } from '../engine/xp';
 import type { Verdict } from '../engine/evaluate';
 import { LEVELS } from '../engine/levels';
 import { WORLDS } from '../content';
-import type { WorldId } from '../types';
+import type { HelperLang, WorldId } from '../types';
 
 export interface LlmSettings {
   readonly enabled: boolean;
@@ -27,6 +27,8 @@ export interface Settings {
   /** 'auto' uses voice when supported, else typed. */
   readonly inputMode: 'auto' | 'voice' | 'typed';
   readonly unlockAll: boolean;
+  /** Language of instructions, glosses and tips. Kannada is always what you hear and speak. */
+  readonly helperLang?: HelperLang;
   readonly llm: LlmSettings;
 }
 
@@ -84,6 +86,7 @@ const initial: Data = {
     glossMode: 'auto',
     inputMode: 'auto',
     unlockAll: false,
+    helperLang: 'en',
     llm: { enabled: false, endpoint: 'https://api.openai.com/v1', apiKey: '', model: 'gpt-4o-mini' },
   },
   stats: { answers: 0, correct: 0 },

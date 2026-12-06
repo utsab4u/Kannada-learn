@@ -2,6 +2,7 @@
  * Generates the 260-level progression (10 worlds × 26 levels) from authored content.
  */
 import { WORLDS } from '../content';
+import { t } from '../i18n';
 import type { Level, LevelKind, WorldContent, WorldId } from '../types';
 
 type Step =
@@ -114,22 +115,22 @@ export function levelsOf(world: WorldId): readonly Level[] {
 export function describeKind(kind: LevelKind): string {
   switch (kind) {
     case 'learn':
-      return 'Hear new words and phrases, then say them back. Your ear learns first.';
+      return t('Hear new words and phrases, then say them back. Your ear learns first.');
     case 'listen':
-      return 'Listen to Kannada and pick what it means. Pure ear training.';
+      return t('Listen to Kannada and pick what it means. Pure ear training.');
     case 'battle':
-      return 'Defeat the enemy by saying the right Kannada. Wrong answers cost hearts.';
+      return t('Defeat the enemy by saying the right Kannada. Wrong answers cost hearts.');
     case 'timed':
-      return 'Say as many as you can before the clock runs out. Combos multiply XP.';
+      return t('Say as many as you can before the clock runs out. Combos multiply XP.');
     case 'mission':
-      return 'A real Bengaluru situation. Talk your way through it.';
+      return t('A real Bengaluru situation. Talk your way through it.');
     case 'review':
-      return 'Spaced repetition: words you are about to forget come back to you.';
+      return t('Spaced repetition: words you are about to forget come back to you.');
     case 'build':
-      return 'Make your own sentences. Any correct sentence built from words you know counts.';
+      return t('Make your own sentences. Any correct sentence built from words you know counts.');
     case 'freetalk':
-      return 'Unscripted chat. Achieve the goals in any order, in your own words.';
+      return t('Unscripted chat. Achieve the goals in any order, in your own words.');
     case 'boss':
-      return 'The world boss. No gloss, a ticking clock, and limited patience. Win to unlock the next world.';
+      return t('The world boss. No gloss, a ticking clock, and limited patience. Win to unlock the next world.');
   }
 }

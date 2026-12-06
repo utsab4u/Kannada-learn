@@ -1290,3 +1290,49 @@ code {
     max-width: none;
   }
 }
+
+.breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.bd-chip {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.bd-chip b {
+  color: var(--text);
+}
+.cheat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.cheat summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--world, var(--text));
+}
+.cheat table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+.cheat th,
+.cheat td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.cheat th {
+  color: var(--muted);
+}

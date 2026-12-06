@@ -4,6 +4,7 @@ import { matchIntent, pick, type IntentMatch } from '../../engine/conversation';
 import { llmInterpret } from '../../engine/llm';
 import { hasKannada, transliterate } from '../../engine/phonetics';
 import { answerXp, HINT_COST } from '../../engine/xp';
+import { t } from '../../i18n';
 import { useGame } from '../../store/game';
 import type { Level, Line, WorldContent } from '../../types';
 import { NpcCard } from '../../components/NpcCard';
@@ -55,7 +56,7 @@ export function FreeTalkMode({ level, onFinish }: { level: Level; world: WorldCo
         xp: totalXp,
         correct: goalsDone,
         total: scenario.goals.length,
-        summary: `${goalsDone}/${scenario.goals.length} goals · understood ${understoodCount} of ${turnCount} things you said`,
+        summary: t('{g}/{total} goals · understood {u} of {n} things you said', { g: goalsDone, total: scenario.goals.length, u: understoodCount, n: turnCount }),
       });
     },
     [scenario, onFinish],
@@ -99,7 +100,7 @@ export function FreeTalkMode({ level, onFinish }: { level: Level; world: WorldCo
       setUnderstood(understood + 1);
       setXp(nextXp);
       setCombo(combo + 1);
-      setTip(coaching ?? (verdict === 'close' ? `Understood! Smoother: "${intent.example}"` : undefined));
+      setTip(coaching ?? (verdict === 'close' ? t('Understood! Smoother: "{ex}"', { ex: intent.example }) : undefined));
       respond(reply ?? pick(intent.responses));
       if (intent.ends || nextTurns >= maxTurns) {
         setFinished(true);
@@ -108,7 +109,7 @@ export function FreeTalkMode({ level, onFinish }: { level: Level; world: WorldCo
     } else {
       recordAnswer([], 'wrong', false);
       setCombo(0);
-      setTip(coaching ?? `Not understood. Closest idea: "${match.nearest.label}". Try something like: ${match.nearest.example}`);
+      setTip(coaching ?? t('Not understood. Closest idea: "{label}". Try something like: {ex}', { label: match.nearest.label, ex: match.nearest.example }));
       respond(reply ?? pick(scenario.fallback));
       if (nextTurns >= maxTurns) {
         setFinished(true);
@@ -132,7 +133,7 @@ export function FreeTalkMode({ level, onFinish }: { level: Level; world: WorldCo
             <Icon name={done.has(g.id) ? 'check' : 'star'} size={14} /> {g.en}
           </div>
         ))}
-        <div className="turns-left">{maxTurns - turns} turns left</div>
+        <div className="turns-left">{t('{n} turns left', { n: maxTurns - turns })}</div>
       </div>
 
       {chat.length > 0 && (
@@ -155,21 +156,21 @@ export function FreeTalkMode({ level, onFinish }: { level: Level; world: WorldCo
 
       {!finished && (
         <>
-          {thinking ? <div className="mic-label">Thinking…</div> : <SpeakInput key={turns} onAnswer={(a) => void onAnswer(a)} />}
+          {thinking ? <div className="mic-label">{t('Thinking…')}</div> : <SpeakInput key={turns} onAnswer={(a) => void onAnswer(a)} />}
           <details className="ideas">
-            <summary>Stuck? Things you could say</summary>
+            <summary>{t('Stuck? Things you could say')}</summary>
             <div className="idea-list">
               {scenario.intents.map((i) => (
                 <button key={i.id} className="idea" onClick={() => reveal(i.id)}>
                   {i.label}
-                  {revealed.has(i.id) ? <em> — {i.example}</em> : <span className="idea-cost">{params.showTranslit ? 'show' : `${HINT_COST}c`}</span>}
+                  {revealed.has(i.id) ? <em> — {i.example}</em> : <span className="idea-cost">{params.showTranslit ? t('show') : `${HINT_COST}c`}</span>}
                 </button>
               ))}
             </div>
           </details>
           {allDone && (
             <button className="btn btn-primary btn-wide" onClick={() => finish(done.size, turns, understood, xp)}>
-              All goals done — wrap up
+              {t('All goals done — wrap up')}
             </button>
           )}
         </>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { describeSttError, listen, sttSupported } from '../speech/recognizer';
 import { kannadaVoice, speak } from '../speech/tts';
 import { hasKannada, transliterate } from '../engine/phonetics';
+import { t } from '../i18n';
 import { Icon } from './ui';
 
 /** Lets the player verify Kannada TTS and speech recognition work in this browser. */
@@ -22,7 +23,7 @@ export function AudioCheck() {
     setListening(true);
     setHeard(undefined);
     listen('kn-IN', 6000)
-      .result.then((alts) => setHeard(alts[0] ? `"${alts[0]}"${hasKannada(alts[0]) ? ` (${transliterate(alts[0])})` : ''}` : 'Nothing heard'))
+      .result.then((alts) => setHeard(alts[0] ? `"${alts[0]}"${hasKannada(alts[0]) ? ` (${transliterate(alts[0])})` : ''}` : t('Nothing heard')))
       .catch((e: Error) => setHeard(describeSttError(e.message)))
       .finally(() => setListening(false));
   };
@@ -31,25 +32,24 @@ export function AudioCheck() {
     <div className="audio-check">
       <div className="ac-row">
         <button className="btn" onClick={() => void speak('ನಮಸ್ಕಾರ! ಹೇಗಿದ್ದೀರಾ?', { rate: 0.9 })}>
-          <Icon name="speaker" size={16} /> Test voice
+          <Icon name="speaker" size={16} /> {t('Test voice')}
         </button>
         <span className="small">
           {voice ? (
-            <>Kannada voice: {voice}</>
+            <>{t('Kannada voice: {voice}', { voice: voice })}</>
           ) : (
             <span className="warn-text">
-              No Kannada (kn-IN) voice found. Install one (Android: Google TTS → Kannada; macOS: System Settings → Accessibility → Spoken Content → Kannada) or add native recordings
-              under /public/audio.
+              {t('No Kannada (kn-IN) voice found. Install one (Android: Google TTS → Kannada; macOS: System Settings → Accessibility → Spoken Content → Kannada) or add native recordings under /public/audio.')}
             </span>
           )}
         </span>
       </div>
       <div className="ac-row">
         <button className="btn" onClick={testMic} disabled={!sttSupported() || listening}>
-          <Icon name="mic" size={16} /> {listening ? 'Listening…' : 'Test mic'}
+          <Icon name="mic" size={16} /> {listening ? t('Listening…') : t('Test mic')}
         </button>
         <span className="small">
-          {!sttSupported() ? <span className="warn-text">Speech recognition unsupported here — use Chrome or Edge, or type answers.</span> : (heard ?? 'Say "namaskaara"')}
+          {!sttSupported() ? <span className="warn-text">{t('Speech recognition unsupported here — use Chrome or Edge, or type answers.')}</span> : (heard ?? t('Say "namaskaara"'))}
         </span>
       </div>
     </div>

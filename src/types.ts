@@ -26,6 +26,23 @@
  * do not need to list spelling variants — only genuinely different wordings.
  */
 
+/** Helper language for instructions/glosses: English or romanised Hindi (Hinglish). */
+export type HelperLang = 'en' | 'hinglish';
+
+/**
+ * Hinglish pack for one world (`src/content/hi/<world>.ts`).
+ * Missing entries fall back to English, so packs can be partial.
+ */
+export interface HinglishPack {
+  /** Exact English content string → Hinglish. Keep `{NAME}` placeholders as-is. */
+  readonly text: Readonly<Record<string, string>>;
+  /**
+   * Word-by-word breakdown of Kannada answers, keyed by the ASCII Kannada (`tr` / `model`) exactly as authored.
+   * Each pair is [Kannada word(s), Hinglish meaning], in Kannada word order.
+   */
+  readonly breakdown: Readonly<Record<string, readonly (readonly [string, string])[]>>;
+}
+
 /** Identifier of a world (a Bengaluru location / theme). */
 export type WorldId =
   | 'mane'

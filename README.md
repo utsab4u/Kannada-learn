@@ -50,6 +50,8 @@ Each world has **26 levels** that run in order: learn → practise → apply →
 
 You also get XP, player levels, coins, stars, daily goals, streaks with freezes, and **adaptive difficulty**. A skill rating from 1 to 5 adjusts how strict the matching is, timers, how visible hints are, and how fast NPCs speak.
 
+**Helper language: English or Hinglish.** Instructions, meanings and tips can be shown in Hinglish (Hindi in English letters), set during onboarding or in Settings. Kannada and Hindi share sentence structure (verb at the end, endings after words), so Hinglish mode also shows word-by-word breakdowns (`nanage = mujhe · neeru = paani · beku = chahiye`) and a *Kannada ↔ Hindi patterns* cheat sheet (-ge = ko, -alli = mein, beku = chahiye…). The translations live in `src/content/hi/<world>.ts`, keyed by the English text; anything not translated falls back to English. On-screen text is translated in `src/i18n.ts`.
+
 ## How answers are judged (no LLM required)
 
 Every prompt lists its accepted answers using a small pattern syntax:

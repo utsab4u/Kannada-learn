@@ -3,6 +3,7 @@ import { getDialogue } from '../../content';
 import { evaluate, type EvalResult } from '../../engine/evaluate';
 import { hasKannada, transliterate } from '../../engine/phonetics';
 import { answerXp, HINT_COST } from '../../engine/xp';
+import { t } from '../../i18n';
 import { useGame } from '../../store/game';
 import type { Level, Line, WorldContent } from '../../types';
 import { Feedback, NpcCard } from '../../components/NpcCard';
@@ -54,7 +55,7 @@ export function MissionMode({ level, world, onFinish }: { level: Level; world: W
         xp: finalXp,
         correct: finalScore,
         total: dialogue.turns.length,
-        summary: lost ? `${dialogue.npcName} ran out of patience!` : `${dialogue.title} complete`,
+        summary: lost ? t('{name} ran out of patience!', { name: dialogue.npcName }) : t('{title} complete', { title: dialogue.title }),
       });
     },
     [dialogue, isBoss, onFinish],
@@ -134,16 +135,16 @@ export function MissionMode({ level, world, onFinish }: { level: Level; world: W
   return (
     <div className="mission">
       <div className="hud">
-        <Meter value={turnIdx} max={dialogue.turns.length} color={world.color} label="conversation progress" />
+        <Meter value={turnIdx} max={dialogue.turns.length} color={world.color} label={t('conversation progress')} />
         {isBoss && (
           <div className="boss-hud">
-            <span>Patience</span> <Hearts n={patience} max={BOSS_PATIENCE} />
+            <span>{t('Patience')}</span> <Hearts n={patience} max={BOSS_PATIENCE} />
           </div>
         )}
       </div>
 
       {chat.length > 0 && (
-        <div className="chatlog" aria-label="conversation so far">
+        <div className="chatlog" aria-label={t('conversation so far')}>
           {chat.slice(-4).map((c, k) => (
             <div key={k} className={`chat chat-${c.who}`}>
               {c.text}
@@ -156,14 +157,14 @@ export function MissionMode({ level, world, onFinish }: { level: Level; world: W
         <>
           <NpcCard name={dialogue.npcName} role={dialogue.npcRole} line={dialogue.outro} params={params} />
           <button className="btn btn-primary btn-wide" onClick={() => end(score, xp, false)}>
-            Finish
+            {t('Finish')}
           </button>
         </>
       ) : phase.kind === 'reply' ? (
         <>
           <NpcCard name={dialogue.npcName} role={dialogue.npcRole} line={phase.line} params={params} />
           <button className="btn btn-primary btn-wide" onClick={() => nextTurn()} autoFocus>
-            Continue
+            {t('Continue')}
           </button>
         </>
       ) : (
@@ -172,20 +173,20 @@ export function MissionMode({ level, world, onFinish }: { level: Level; world: W
           <div className="goal">
             <Icon name="chat" size={16} />
             <span>
-              <b>Your move:</b> {turn.goal}
+              <b>{t('Your move:')}</b> {turn.goal}
             </span>
           </div>
           {phase.kind === 'ask' && (
             <>
               {isBoss && <TimerBar left={left} total={answerSeconds} />}
               {hint ? (
-                <div className="prompt-tr">Try: {turn.model}</div>
+                <div className="prompt-tr">{t('Try: {model}', { model: turn.model })}</div>
               ) : (
                 <button className="link hint-btn" onClick={takeHint} disabled={!hintFree && coins < HINT_COST}>
-                  <Icon name="bulb" size={14} /> {hintFree ? 'Show hint' : `Hint (${isBoss ? HINT_COST * 2 : HINT_COST} coins)`}
+                  <Icon name="bulb" size={14} /> {hintFree ? t('Show hint') : t('Hint ({n} coins)', { n: isBoss ? HINT_COST * 2 : HINT_COST })}
                 </button>
               )}
-              {attempt > 0 && <div className="retry-note">One more try — listen again if you need to.</div>}
+              {attempt > 0 && <div className="retry-note">{t('One more try — listen again if you need to.')}</div>}
               <SpeakInput key={`${turnIdx}-${attempt}`} onAnswer={onAnswer} />
             </>
           )}
@@ -196,7 +197,7 @@ export function MissionMode({ level, world, onFinish }: { level: Level; world: W
               result={phase.result}
               modelTr={turn.model}
               modelKn={turn.modelKn}
-              note={phase.timeUp ? `Time's up! ${dialogue.npcName} is waiting…` : turn.note}
+              note={phase.timeUp ? t("Time's up! {name} is waiting…", { name: dialogue.npcName }) : turn.note}
               rate={params.rate}
               continueLabel={(phase.result?.verdict ?? 'wrong') === 'wrong' && attempt + 1 < MAX_ATTEMPTS && !(isBoss && patience <= 0) ? 'Try again' : 'Continue'}
               onContinue={() => advance(phase.result)}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeSttError, listen, sttSupported, type ListenHandle } from '../speech/recognizer';
 import { stopSpeaking } from '../speech/tts';
+import { t } from '../i18n';
 import { useGame } from '../store/game';
 import { Icon } from './ui';
 
@@ -84,13 +85,13 @@ export function SpeakInput({ onAnswer, disabled = false, placeholder = 'Type wha
           setText('');
         }}
       >
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} disabled={disabled} autoFocus aria-label="Your answer" />
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t(placeholder)} disabled={disabled} autoFocus aria-label={t('Your answer')} />
         <button className="btn btn-primary" disabled={disabled || !text.trim()}>
-          Say it
+          {t('Say it')}
         </button>
         {voiceAvailable && (
           <button type="button" className="link" onClick={() => setTyped(false)}>
-            <Icon name="mic" size={14} /> use voice
+            <Icon name="mic" size={14} /> {t('use voice')}
           </button>
         )}
       </form>
@@ -103,17 +104,17 @@ export function SpeakInput({ onAnswer, disabled = false, placeholder = 'Type wha
         className={`mic mic-${state}`}
         onClick={toggle}
         disabled={disabled || state === 'processing'}
-        aria-label={state === 'listening' ? 'Stop and submit' : 'Start speaking'}
+        aria-label={state === 'listening' ? t('Stop and submit') : t('Start speaking')}
       >
         <Icon name={state === 'listening' ? 'stop' : 'mic'} size={36} />
         {state === 'listening' && <span className="mic-ring" />}
       </button>
       <div className="mic-label">
-        {state === 'listening' ? 'Listening… tap to finish' : state === 'processing' ? 'Understanding…' : 'Tap or press Space and speak'}
+        {state === 'listening' ? t('Listening… tap to finish') : state === 'processing' ? t('Understanding…') : t('Tap or press Space and speak')}
       </div>
       {error && <div className="mic-error">{error}</div>}
       <button type="button" className="link" onClick={() => setTyped(true)}>
-        <Icon name="keyboard" size={14} /> type instead
+        <Icon name="keyboard" size={14} /> {t('type instead')}
       </button>
     </div>
   );

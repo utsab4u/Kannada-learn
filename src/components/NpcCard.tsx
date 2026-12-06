@@ -4,7 +4,8 @@ import { hasKannada, transliterate } from '../engine/phonetics';
 import type { PlayParams } from '../ui/hooks';
 import { useSpeaker, useSpeaking } from '../ui/hooks';
 import type { Line } from '../types';
-import { Avatar, Icon } from './ui';
+import { t } from '../i18n';
+import { Avatar, Breakdown, Icon } from './ui';
 
 /** NPC speech bubble: speaks the line aloud; text hints are hidden unless allowed or revealed. */
 export function NpcCard({ name, role, line, params, autoPlay = true }: { name: string; role?: string; line: Line; params: PlayParams; autoPlay?: boolean }) {
@@ -30,10 +31,10 @@ export function NpcCard({ name, role, line, params, autoPlay = true }: { name: s
         </div>
         <div className="bubble">
           <div className="bubble-actions">
-            <button className="icon-btn" onClick={() => void say(line)} aria-label="Play again">
+            <button className="icon-btn" onClick={() => void say(line)} aria-label={t('Play again')}>
               <Icon name="speaker" />
             </button>
-            <button className="icon-btn" onClick={() => void say(line, true)} aria-label="Play slowly">
+            <button className="icon-btn" onClick={() => void say(line, true)} aria-label={t('Play slowly')}>
               <Icon name="slow" />
             </button>
             <span className={`wave ${speaking ? 'is-speaking' : ''}`}>
@@ -49,12 +50,12 @@ export function NpcCard({ name, role, line, params, autoPlay = true }: { name: s
             <div className="reveal">
               {!showTr && (
                 <button className="link" onClick={() => setShowTr(true)}>
-                  show words
+                  {t('show words')}
                 </button>
               )}
               {!showGloss && (
                 <button className="link" onClick={() => setShowGloss(true)}>
-                  what does it mean?
+                  {t('what does it mean?')}
                 </button>
               )}
             </div>
@@ -118,12 +119,12 @@ export function Feedback({
     <div className={`feedback fb-${verdict}`} role="status">
       <div className="fb-head">
         <Icon name={verdict === 'wrong' ? 'cross' : 'check'} size={22} />
-        <span>{heading}</span>
+        <span>{t(heading)}</span>
         {xp ? <span className="fb-xp">+{xp} XP</span> : null}
       </div>
       {heard && (
         <div className="fb-row">
-          <span className="fb-label">You said</span>
+          <span className="fb-label">{t('You said')}</span>
           <span className="fb-heard">
             {heard}
             {hasKannada(heard) && <em> ({transliterate(heard)})</em>}
@@ -132,10 +133,10 @@ export function Feedback({
       )}
       {result && result.diff.length > 0 && verdict !== 'correct' && (
         <div className="fb-row">
-          <span className="fb-label">Word check</span>
+          <span className="fb-label">{t('Word check')}</span>
           <span className="diff">
             {result.diff.map((d, i) => (
-              <span key={i} className={`dw dw-${d.status}`} title={d.heardAs ? `heard: ${d.heardAs}` : undefined}>
+              <span key={i} className={`dw dw-${d.status}`} title={d.heardAs ? t('heard: {w}', { w: d.heardAs }) : undefined}>
                 {d.word}
               </span>
             ))}
@@ -143,18 +144,19 @@ export function Feedback({
         </div>
       )}
       <div className="fb-row">
-        <span className="fb-label">{verdict === 'wrong' ? 'Say it like' : 'Natural way'}</span>
+        <span className="fb-label">{verdict === 'wrong' ? t('Say it like') : t('Natural way')}</span>
         <span className="fb-model">
-          <button className="icon-btn" onClick={() => void say({ kn: modelKn, audio })} aria-label="Hear model answer">
+          <button className="icon-btn" onClick={() => void say({ kn: modelKn, audio })} aria-label={t('Hear model answer')}>
             <Icon name="speaker" size={18} />
           </button>
           <b>{showModel}</b>
         </span>
       </div>
-      {slotWords.length > 0 && verdict !== 'wrong' && <div className="fb-tip">Your own sentence — you used: {slotWords.join(', ')}</div>}
-      {result?.tips.map((t, i) => (
+      <Breakdown tr={showModel} />
+      {slotWords.length > 0 && verdict !== 'wrong' && <div className="fb-tip">{t('Your own sentence — you used: {words}', { words: slotWords.join(', ') })}</div>}
+      {result?.tips.map((tip, i) => (
         <div key={i} className="fb-tip">
-          {t}
+          {tip}
         </div>
       ))}
       {note && (
@@ -165,11 +167,11 @@ export function Feedback({
       <div className="fb-actions">
         {onRetry && (
           <button className="btn" onClick={onRetry}>
-            Try again
+            {t('Try again')}
           </button>
         )}
         <button ref={btn} className="btn btn-primary" onClick={onContinue}>
-          {continueLabel}
+          {t(continueLabel)}
         </button>
       </div>
     </div>

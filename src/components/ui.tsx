@@ -1,4 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { breakdownOf, helperLang } from '../content';
+import { t } from '../i18n';
 
 const PATHS: Record<string, ReactNode> = {
   mic: (
@@ -131,7 +133,7 @@ export function Meter({ value, max, color, height = 8, label }: { value: number;
 /** Row of hearts (lives). */
 export function Hearts({ n, max }: { n: number; max: number }) {
   return (
-    <span className="hearts" aria-label={`${n} of ${max} hearts`}>
+    <span className="hearts" aria-label={t('{n} of {max} hearts', { n, max })}>
       {Array.from({ length: max }, (_, i) => (
         <Icon key={i} name="heart" size={18} className={i < n ? 'heart-on' : 'heart-off'} />
       ))}
@@ -142,7 +144,7 @@ export function Hearts({ n, max }: { n: number; max: number }) {
 /** Three-star rating. */
 export function Stars({ n, size = 16 }: { n: number; size?: number }) {
   return (
-    <span className="stars" aria-label={`${n} stars`}>
+    <span className="stars" aria-label={t('{n} stars', { n })}>
       {[0, 1, 2].map((i) => (
         <Icon key={i} name="star" size={size} className={i < n ? 'star-on' : 'star-off'} />
       ))}
@@ -156,7 +158,7 @@ export function TimerBar({ left, total }: { left: number; total: number }) {
   return (
     <div className={`timer ${low ? 'timer-low' : ''}`}>
       <Icon name="clock" size={14} />
-      <Meter value={left} max={total} height={6} color={low ? 'var(--red)' : 'var(--yellow)'} label="time left" />
+      <Meter value={left} max={total} height={6} color={low ? 'var(--red)' : 'var(--yellow)'} label={t('time left')} />
       <span className="timer-num">{Math.ceil(left)}s</span>
     </div>
   );
@@ -175,6 +177,79 @@ export function Avatar({ name, color, size = 44 }: { name: string; color?: strin
   return (
     <div className="avatar" style={{ width: size, height: size, background: color ?? `hsl(${hue} 55% 42%)`, fontSize: size * 0.38 }}>
       {initials}
+    </div>
+  );
+}
+
+/** Word-by-word Hinglish breakdown chips for a Kannada phrase; renders nothing when unavailable. */
+export function Breakdown({ tr }: { tr: string }) {
+  const parts = breakdownOf(tr);
+  if (!parts) return null;
+  return (
+    <div className="breakdown">
+      {parts.map(([kn, hi], i) => (
+        <span key={i} className="bd-chip">
+          <b>{kn}</b> = {hi}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const CHEATS: readonly (readonly [string, string, string])[] = [
+  ['Verb at the end', 'same as Hindi', 'nanage neeru beku = mujhe paani chahiye'],
+  ['-ge / -kke / -ige', 'ko', 'manege = ghar ko · nanage = mujhe'],
+  ['-alli', 'mein', 'maneyalli = ghar mein'],
+  ['-inda', 'se', 'maneyinda = ghar se'],
+  ['nanna / nimma', 'mera / aapka', 'nanna hesaru = mera naam'],
+  ['beku / beda', 'chahiye / nahi chahiye', 'coffee beda = coffee nahi chahiye'],
+  ['ide / illa', 'hai / nahi hai', 'neeru ide = paani hai'],
+  ['neevu / neenu', 'aap / tum', 'neevu hegiddeera? = aap kaise ho?'],
+  ['banni, heli (-i) / baa, helu', 'aaiye, boliye / aao, bolo', ''],
+  ['…-aa? at the end', 'kya …?', 'beka? = chahiye kya?'],
+];
+
+/** Collapsible Kannada ↔ Hindi pattern table; only shown when the helper language is Hinglish. */
+export function CheatSheet() {
+  if (helperLang() !== 'hinglish') return null;
+  return (
+    <details className="cheat">
+      <summary>{t('Kannada ↔ Hindi patterns')}</summary>
+      <table>
+        <thead>
+          <tr>
+            <th>{t('Kannada')}</th>
+            <th>{t('Hindi')}</th>
+            <th>{t('Example')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CHEATS.map(([kn, hi, ex]) => (
+            <tr key={kn}>
+              <td>{t(kn)}</td>
+              <td>{t(hi)}</td>
+              <td>{ex}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
+/** Two-option helper-language picker (English / Hinglish). */
+export function HelperLangPicker({ value, onChange }: { value: 'en' | 'hinglish' | undefined; onChange: (v: 'en' | 'hinglish') => void }) {
+  const cur = value ?? 'en';
+  return (
+    <div className="field">
+      <span>{t('Helper language')}</span>
+      <div className="row gap">
+        {(['en', 'hinglish'] as const).map((v) => (
+          <button key={v} type="button" className={`btn ${cur === v ? 'btn-primary' : ''}`} aria-pressed={cur === v} onClick={() => onChange(v)}>
+            {v === 'en' ? 'English' : 'Hinglish (Hindi in English letters)'}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

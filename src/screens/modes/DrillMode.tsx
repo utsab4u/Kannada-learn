@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { allItems, getBuild, getItem } from '../../content';
 import { dueIds, weakestIds } from '../../engine/srs';
+import { t } from '../../i18n';
 import { useGame } from '../../store/game';
 import type { Level, VocabItem, WorldContent } from '../../types';
 import { Exercise, type ExerciseOutcome, type ExerciseSpec } from '../../components/Exercise';
@@ -88,7 +89,7 @@ export function DrillMode({ level, world, onFinish }: { level: Level; world: Wor
       done.current = true;
       if (isTimed) {
         const ratio = Math.min(1, s.score / timedTarget);
-        onFinish({ accuracy: ratio, passed: ratio >= 0.55, xp: s.xp, correct: s.score, total: s.answered, summary: `${Math.floor(s.score)} answers in ${params.roundSeconds}s · best combo ${s.bestCombo}` });
+        onFinish({ accuracy: ratio, passed: ratio >= 0.55, xp: s.xp, correct: s.score, total: s.answered, summary: t('{n} answers in {s}s · best combo {c}', { n: Math.floor(s.score), s: params.roundSeconds, c: s.bestCombo }) });
         return;
       }
       const accuracy = s.answered ? s.score / s.answered : 0;
@@ -99,7 +100,7 @@ export function DrillMode({ level, world, onFinish }: { level: Level; world: Wor
         xp: s.xp,
         correct: s.score,
         total: s.answered,
-        summary: reason ?? (isBattle ? (passed ? `${enemy} defeated!` : `${enemy} got away…`) : `Best combo ${s.bestCombo}`),
+        summary: reason ?? (isBattle ? (passed ? t('{enemy} defeated!', { enemy }) : t('{enemy} got away…', { enemy })) : t('Best combo {c}', { c: s.bestCombo })),
       });
     },
     [isTimed, isBattle, timedTarget, hitsNeeded, enemy, onFinish, params.roundSeconds],
@@ -134,9 +135,9 @@ export function DrillMode({ level, world, onFinish }: { level: Level; world: Wor
   if (!spec) {
     return (
       <div className="empty">
-        <p>Nothing to practise yet. Clear a few learn levels first!</p>
-        <button className="btn btn-primary" onClick={() => finish(stats, 'Nothing to review')}>
-          Back
+        <p>{t('Nothing to practise yet. Clear a few learn levels first!')}</p>
+        <button className="btn btn-primary" onClick={() => finish(stats, t('Nothing to review'))}>
+          {t('Back')}
         </button>
       </div>
     );
@@ -151,7 +152,7 @@ export function DrillMode({ level, world, onFinish }: { level: Level; world: Wor
               <Icon name="sword" size={18} />
               <span className="enemy-name">{enemy}</span>
             </div>
-            <Meter value={hitsNeeded - stats.hits} max={hitsNeeded} color="var(--red)" height={10} label="enemy health" />
+            <Meter value={hitsNeeded - stats.hits} max={hitsNeeded} color="var(--red)" height={10} label={t('enemy health')} />
             <Hearts n={stats.hearts} max={BATTLE_HEARTS} />
           </div>
         ) : isTimed ? (
@@ -162,9 +163,9 @@ export function DrillMode({ level, world, onFinish }: { level: Level; world: Wor
             </span>
           </div>
         ) : (
-          <Meter value={i} max={linear.length} label="level progress" />
+          <Meter value={i} max={linear.length} label={t('level progress')} />
         )}
-        {stats.combo >= 2 && <span className="combo">Combo x{stats.combo}</span>}
+        {stats.combo >= 2 && <span className="combo">{t('Combo x{n}', { n: stats.combo })}</span>}
       </div>
       <Exercise
         key={i}

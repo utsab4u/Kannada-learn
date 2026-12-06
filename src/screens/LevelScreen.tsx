@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react';
 import { getDialogue, getItem, getScenario, getWorld } from '../content';
 import { describeKind, LEVELS } from '../engine/levels';
 import { newPhrases } from '../engine/coverage';
+import { t } from '../i18n';
 import { usePlayParams, useSpeaker } from '../ui/hooks';
 import { completionReward, dayKey, levelFromXp, liveStreak, starsFor } from '../engine/xp';
 import { sttSupported } from '../speech/recognizer';
 import { isLevelUnlocked, useGame } from '../store/game';
 import type { Level } from '../types';
-import { Icon, KIND_ICON, Stars } from '../components/ui';
+import { Breakdown, Icon, KIND_ICON, Stars } from '../components/ui';
 import type { Route } from './routes';
 import { DrillMode } from './modes/DrillMode';
 import { FreeTalkMode } from './modes/FreeTalkMode';
@@ -57,7 +58,7 @@ export function LevelScreen({ level, go, practice = false }: { level: Level; go:
     return (
       <div className="screen play" style={{ ['--world' as string]: world.color }}>
         <div className="play-top">
-          <button className="icon-btn" onClick={() => go(practice ? { name: 'map' } : { name: 'world', world: level.world })} aria-label="Quit level">
+          <button className="icon-btn" onClick={() => go(practice ? { name: 'map' } : { name: 'world', world: level.world })} aria-label={t('Quit level')}>
             <Icon name="cross" />
           </button>
           <span className="play-title">
@@ -101,15 +102,15 @@ function Intro({ level, practice, onStart, onBack }: { level: Level; practice: b
 
   return (
     <div className="screen intro" style={{ ['--world' as string]: world.color }}>
-      <button className="icon-btn back" onClick={onBack} aria-label="Back">
+      <button className="icon-btn back" onClick={onBack} aria-label={t('Back')}>
         <Icon name="back" />
       </button>
       <div className={`intro-badge kind-${level.kind}`}>
         <Icon name={KIND_ICON[level.kind]} size={40} />
       </div>
-      <div className="intro-kicker">{practice ? 'Daily practice' : `${world.name} · Level ${level.number}`}</div>
+      <div className="intro-kicker">{practice ? t('Daily practice') : `${world.name} · ${t('Level {n}', { n: level.number })}`}</div>
       <h1>{level.title}</h1>
-      {level.hard && <div className="tag tag-hard">Hard remix</div>}
+      {level.hard && <div className="tag tag-hard">{t('Hard remix')}</div>}
       <p className="intro-desc">{describeKind(level.kind)}</p>
       {(dialogue || scenario) && (
         <div className="scene">
@@ -121,7 +122,7 @@ function Intro({ level, practice, onStart, onBack }: { level: Level; practice: b
       )}
       {preview.length > 0 && level.kind === 'learn' && (
         <div className="preview">
-          <div className="fb-label">You will learn to say</div>
+          <div className="fb-label">{t('You will learn to say')}</div>
           <div className="chips">
             {preview.map((p) => (
               <span key={p} className="chip">
@@ -133,14 +134,15 @@ function Intro({ level, practice, onStart, onBack }: { level: Level; practice: b
       )}
       {phrases.length > 0 && (
         <div className="preview new-phrases">
-          <div className="fb-label">New phrases you'll need: listen first</div>
+          <div className="fb-label">{t("New phrases you'll need: listen first")}</div>
           {phrases.map((p) => (
             <div key={p.tr} className="new-phrase">
-              <button className="icon-btn" onClick={() => void say({ kn: p.kn })} aria-label={`Play: ${p.tr}`} title="Play">
+              <button className="icon-btn" onClick={() => void say({ kn: p.kn })} aria-label={t('Play: {tr}', { tr: p.tr })} title={t('Play')}>
                 <Icon name="speaker" />
               </button>
               <div>
                 <div className="tr">{p.tr}</div>
+                <Breakdown tr={p.tr} />
                 <div className="gloss">{p.en}</div>
               </div>
             </div>
@@ -148,12 +150,12 @@ function Intro({ level, practice, onStart, onBack }: { level: Level; practice: b
         </div>
       )}
       {!sttSupported() && (
-        <div className="warn">This browser can't recognise Kannada speech. Use Chrome or Edge for voice, or type romanised Kannada (e.g. "namaskaara").</div>
+        <div className="warn">{t('This browser can\'t recognise Kannada speech. Use Chrome or Edge for voice, or type romanised Kannada (e.g. "namaskaara").')}</div>
       )}
       <button className="btn btn-primary btn-wide btn-big" onClick={onStart} autoFocus>
-        <Icon name="play" size={18} /> Start
+        <Icon name="play" size={18} /> {t('Start')}
       </button>
-      <div className="intro-hint">Tip: use headphones, and press Space to talk.</div>
+      <div className="intro-hint">{t('Tip: use headphones, and press Space to talk.')}</div>
     </div>
   );
 }
@@ -170,14 +172,14 @@ function Result({ level, summary, practice, go, onRetry }: { level: Level; summa
   return (
     <div className="screen result" style={{ ['--world' as string]: world.color }}>
       <div className={`result-head ${won ? 'won' : 'lost'}`}>
-        <h1>{won ? (level.kind === 'boss' ? 'Boss defeated!' : 'Level cleared!') : 'Not this time'}</h1>
+        <h1>{won ? (level.kind === 'boss' ? t('Boss defeated!') : t('Level cleared!')) : t('Not this time')}</h1>
         <Stars n={stars} size={40} />
         <p>{outcome.summary}</p>
       </div>
       <div className="result-grid">
         <div className="stat">
           <span className="stat-num">{Math.round(outcome.accuracy * 100)}%</span>
-          <span className="stat-label">{level.kind === 'timed' ? 'of target' : 'accuracy'}</span>
+          <span className="stat-label">{level.kind === 'timed' ? t('of target') : t('accuracy')}</span>
         </div>
         <div className="stat">
           <span className="stat-num">+{summary.xp}</span>
@@ -185,31 +187,31 @@ function Result({ level, summary, practice, go, onRetry }: { level: Level; summa
         </div>
         <div className="stat">
           <span className="stat-num">+{summary.coins}</span>
-          <span className="stat-label">coins</span>
+          <span className="stat-label">{t('coins')}</span>
         </div>
         <div className="stat">
           <span className="stat-num">
             <Icon name="flame" size={20} className="flame" /> {summary.streak}
           </span>
-          <span className="stat-label">{summary.streakUp ? 'streak extended!' : 'day streak'}</span>
+          <span className="stat-label">{summary.streakUp ? t('streak extended!') : t('day streak')}</span>
         </div>
       </div>
-      {summary.levelUp && <div className="banner">Level up! You are now level {summary.levelUp}.</div>}
+      {summary.levelUp && <div className="banner">{t('Level up! You are now level {n}.', { n: summary.levelUp })}</div>}
       {summary.firstClear && level.kind === 'boss' && next && next.world !== level.world && (
-        <div className="banner">New world unlocked: {getWorld(next.world).name}!</div>
+        <div className="banner">{t('New world unlocked: {name}!', { name: getWorld(next.world).name })}</div>
       )}
-      {!won && <p className="muted">Clear with at least 55% to earn a star. Words you missed will come back in reviews.</p>}
+      {!won && <p className="muted">{t('Clear with at least 55% to earn a star. Words you missed will come back in reviews.')}</p>}
       <div className="result-actions">
         <button className="btn" onClick={onRetry}>
-          <Icon name="repeat" size={16} /> Retry
+          <Icon name="repeat" size={16} /> {t('Retry')}
         </button>
         {canNext ? (
           <button className="btn btn-primary" onClick={() => go({ name: 'level', levelId: next!.id })} autoFocus>
-            Next level
+            {t('Next level')}
           </button>
         ) : (
           <button className="btn btn-primary" onClick={() => go(practice ? { name: 'map' } : { name: 'world', world: level.world })} autoFocus>
-            Continue
+            {t('Continue')}
           </button>
         )}
       </div>

@@ -1,13 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { setPlayerName } from './content';
+import { localizeContent } from './content';
 import { useGame } from './store/game';
 import './styles.css';
 
-// NPCs address the player by name: personalise content now and whenever the name changes.
-setPlayerName(useGame.getState().name);
-useGame.subscribe((s, prev) => s.name !== prev.name && setPlayerName(s.name));
+// NPCs address the player by name, in the chosen helper language: re-localise content when either changes.
+// Registered before React renders, so content is updated before components re-render.
+const localize = () => {
+  const s = useGame.getState();
+  localizeContent(s.name, s.settings.helperLang ?? 'en');
+};
+localize();
+useGame.subscribe((s, prev) => {
+  if (s.name !== prev.name || s.settings.helperLang !== prev.settings.helperLang) localize();
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

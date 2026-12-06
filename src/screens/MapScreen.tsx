@@ -3,7 +3,8 @@ import { levelsOf } from '../engine/levels';
 import { dueIds } from '../engine/srs';
 import { DAILY_GOAL_XP, dayKey, levelFromXp, liveStreak, titleFor } from '../engine/xp';
 import { isCleared, isWorldUnlocked, useGame } from '../store/game';
-import { Icon, Meter, Stars } from '../components/ui';
+import { t } from '../i18n';
+import { CheatSheet, Icon, Meter, Stars } from '../components/ui';
 import { TopBar } from '../components/TopBar';
 import type { Route } from './routes';
 
@@ -26,21 +27,22 @@ export function MapScreen({ go }: { go: (r: Route) => void }) {
         </div>
         <div className="daily">
           <div className="daily-row">
-            <span>Daily goal</span>
+            <span>{t('Daily goal')}</span>
             <span>
               {Math.min(dailyXp, DAILY_GOAL_XP)}/{DAILY_GOAL_XP} XP
             </span>
           </div>
-          <Meter value={dailyXp} max={DAILY_GOAL_XP} color="var(--green)" label="daily goal" />
-          <div className="muted small">{dailyXp >= DAILY_GOAL_XP ? 'Done for today — sakkath!' : streak > 0 ? `Keep your ${streak}-day streak alive` : 'Start a streak today'}</div>
+          <Meter value={dailyXp} max={DAILY_GOAL_XP} color="var(--green)" label={t('daily goal')} />
+          <div className="muted small">{dailyXp >= DAILY_GOAL_XP ? t('Done for today — sakkath!') : streak > 0 ? t('Keep your {n}-day streak alive', { n: streak }) : t('Start a streak today')}</div>
         </div>
       </section>
+      <CheatSheet />
 
       <button className="review-cta" onClick={() => go({ name: 'practice' })} disabled={Object.keys(s.srs).length === 0}>
         <Icon name="repeat" size={22} />
         <span>
-          <b>Daily review</b>
-          <span className="muted small">{due > 0 ? `${due} words are due — refresh them before you forget` : 'Practise your weakest words'}</span>
+          <b>{t('Daily review')}</b>
+          <span className="muted small">{due > 0 ? t('{n} words are due — refresh them before you forget', { n: due }) : t('Practise your weakest words')}</span>
         </span>
         {due > 0 && <span className="badge">{due}</span>}
       </button>
@@ -67,14 +69,14 @@ export function MapScreen({ go }: { go: (r: Route) => void }) {
                 <div className="world-tag">{w.tagline}</div>
                 {unlocked ? (
                   <div className="world-progress">
-                    <Meter value={cleared} max={levels.length} color={w.color} height={6} label={`${w.name} progress`} />
+                    <Meter value={cleared} max={levels.length} color={w.color} height={6} label={t('{name} progress', { name: w.name })} />
                     <span className="small">
                       {cleared}/{levels.length} · <Stars n={1} size={12} /> {stars}/{levels.length * 3}
                     </span>
                   </div>
                 ) : (
                   <div className="world-lock">
-                    <Icon name="lock" size={14} /> Defeat the {prev?.name} boss to unlock
+                    <Icon name="lock" size={14} /> {t('Defeat the {name} boss to unlock', { name: prev?.name ?? '' })}
                   </div>
                 )}
               </div>
@@ -83,7 +85,7 @@ export function MapScreen({ go }: { go: (r: Route) => void }) {
         })}
       </div>
       <footer className="foot muted small">
-        {s.stats.answers} answers · {s.stats.answers ? Math.round((s.stats.correct / s.stats.answers) * 100) : 0}% understood · skill {s.rating.toFixed(1)}/5
+        {t('{n} answers · {p}% understood · skill {r}/5', { n: s.stats.answers, p: s.stats.answers ? Math.round((s.stats.correct / s.stats.answers) * 100) : 0, r: s.rating.toFixed(1) })}
       </footer>
     </div>
   );

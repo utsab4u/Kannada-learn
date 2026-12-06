@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { WORLDS } from './content';
 import { getLevel } from './engine/levels';
+import { t } from './i18n';
 import { stopSpeaking } from './speech/tts';
 import { isWorldUnlocked, useGame } from './store/game';
 import type { Level } from './types';
@@ -14,6 +15,8 @@ import { WorldScreen } from './screens/WorldScreen';
 /** Root component with a tiny state-based router. */
 export function App() {
   const onboarded = useGame((s) => s.onboarded);
+  // Re-render everything when the helper language changes (content is re-localised in main.tsx).
+  const lang = useGame((s) => s.settings.helperLang);
   const progress = useGame((s) => s.progress);
   const [route, setRoute] = useState<Route>({ name: 'map' });
 
@@ -25,8 +28,9 @@ export function App() {
   // Daily practice reviews spaced-repetition items, themed on the furthest unlocked world.
   const practiceLevel = useMemo<Level>(() => {
     const world = [...WORLDS].reverse().find((w) => isWorldUnlocked(w.id, progress, false)) ?? WORLDS[0];
-    return { id: 'daily-review', world: world.id, index: 0, number: 0, kind: 'review', title: 'Daily Review', itemIds: [], hard: false };
-  }, [progress]);
+    return { id: 'daily-review', world: world.id, index: 0, number: 0, kind: 'review', title: t('Daily Review'), itemIds: [], hard: false };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- lang re-localises the title
+  }, [progress, lang]);
 
   if (!onboarded) return <Onboarding />;
 

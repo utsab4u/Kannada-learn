@@ -2,7 +2,7 @@
  * Content sanity check: `npm run check:content`.
  * Fails on structural errors and name-handling regressions; reports words used before they're taught.
  */
-import { setPlayerName, WORLDS } from '../src/content';
+import { hinglishCoverage, localizeContent, WORLDS } from '../src/content';
 import { newPhrases } from '../src/engine/coverage';
 import { evaluate } from '../src/engine/evaluate';
 import { LEVELS } from '../src/engine/levels';
@@ -56,7 +56,7 @@ for (const w of WORLDS) {
 if (LEVELS.length < 250) fail(`only ${LEVELS.length} levels`);
 
 // Coverage report (informational: the level intro previews these phrases).
-setPlayerName('Friend');
+localizeContent("Friend");
 let previewed = 0;
 const perWorld: Record<string, number> = {};
 for (const l of LEVELS) {
@@ -67,6 +67,17 @@ for (const l of LEVELS) {
   }
 }
 console.log(`${LEVELS.length} levels, ${ids.size} items. ${previewed} answers use words not taught yet (previewed on the level intro):`, perWorld);
+
+// Hinglish coverage (informational: untranslated strings fall back to English).
+const hi = hinglishCoverage();
+const hiSummary = Object.fromEntries(Object.entries(hi).map(([w, c]) => [w, `${c.missingText.length} text, ${c.missingBreakdown.length} breakdowns missing`]));
+console.log('Hinglish:', hiSummary);
+if (process.argv.includes('--verbose')) {
+  for (const [w, c] of Object.entries(hi)) {
+    c.missingText.forEach((s) => console.log(`  ${w} text: ${s}`));
+    c.missingBreakdown.forEach((s) => console.log(`  ${w} breakdown: ${s}`));
+  }
+}
 
 if (errors.length) {
   console.error(`\n✘ ${errors.length} problem(s):\n- ${errors.join('\n- ')}`);
