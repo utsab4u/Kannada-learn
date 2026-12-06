@@ -44,7 +44,7 @@ export function App() {
     case 'practice':
       return <LevelScreen key="practice" level={practiceLevel} practice go={setRoute} />;
     case 'settings':
-      return <SettingsScreen go={setRoute} />;
+      return <SettingsScreen go={setRoute} back={route.from ?? { name: 'map' }} />;
     default:
       return <MapScreen go={setRoute} />;
   }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { getDialogue, getItem, getScenario, getWorld } from '../content';
 import { describeKind, LEVELS } from '../engine/levels';
 import { newPhrases } from '../engine/coverage';
@@ -51,16 +51,18 @@ export function LevelScreen({ level, go, practice = false }: { level: Level; go:
     setPhase('result');
   };
 
-  if (phase === 'intro') return <Intro level={level} practice={practice} onStart={() => setPhase('play')} onBack={() => go(practice ? { name: 'map' } : { name: 'world', world: level.world })} />;
+  // Every page inside a level offers the same labelled way back to the world's level path.
+  const exit = () => go(practice ? { name: 'map' } : { name: 'world', world: level.world });
+  const backLink = <BackLink label={practice ? t('Map') : t('Levels')} onClick={exit} />;
+
+  if (phase === 'intro') return <Intro level={level} practice={practice} onStart={() => setPhase('play')} backLink={backLink} />;
 
   if (phase === 'play') {
     const props = { level, world, onFinish };
     return (
       <div className="screen play" style={{ ['--world' as string]: world.color }}>
         <div className="play-top">
-          <button className="icon-btn" onClick={() => go(practice ? { name: 'map' } : { name: 'world', world: level.world })} aria-label={t('Quit level')}>
-            <Icon name="cross" />
-          </button>
+          {backLink}
           <span className="play-title">
             <Icon name={KIND_ICON[level.kind]} size={16} /> {level.title}
           </span>
@@ -76,6 +78,7 @@ export function LevelScreen({ level, go, practice = false }: { level: Level; go:
       summary={summary!}
       practice={practice}
       go={go}
+      backLink={backLink}
       onRetry={() => {
         setRun(run + 1);
         setPhase('play');
@@ -84,7 +87,7 @@ export function LevelScreen({ level, go, practice = false }: { level: Level; go:
   );
 }
 
-function Intro({ level, practice, onStart, onBack }: { level: Level; practice: boolean; onStart: () => void; onBack: () => void }) {
+function Intro({ level, practice, onStart, backLink }: { level: Level; practice: boolean; onStart: () => void; backLink: ReactNode }) {
   const world = getWorld(level.world);
   const dialogue = level.dialogueId ? getDialogue(level.dialogueId) : undefined;
   const scenario = level.scenarioId ? getScenario(level.scenarioId) : undefined;
@@ -102,9 +105,7 @@ function Intro({ level, practice, onStart, onBack }: { level: Level; practice: b
 
   return (
     <div className="screen intro" style={{ ['--world' as string]: world.color }}>
-      <button className="icon-btn back" onClick={onBack} aria-label={t('Back')}>
-        <Icon name="back" />
-      </button>
+      <div className="back">{backLink}</div>
       <div className={`intro-badge kind-${level.kind}`}>
         <Icon name={KIND_ICON[level.kind]} size={40} />
       </div>
@@ -160,7 +161,7 @@ function Intro({ level, practice, onStart, onBack }: { level: Level; practice: b
   );
 }
 
-function Result({ level, summary, practice, go, onRetry }: { level: Level; summary: Summary; practice: boolean; go: (r: Route) => void; onRetry: () => void }) {
+function Result({ level, summary, practice, go, backLink, onRetry }: { level: Level; summary: Summary; practice: boolean; go: (r: Route) => void; backLink: ReactNode; onRetry: () => void }) {
   const world = getWorld(level.world);
   const progress = useGame((s) => s.progress);
   const unlockAll = useGame((s) => s.settings.unlockAll);
@@ -171,6 +172,7 @@ function Result({ level, summary, practice, go, onRetry }: { level: Level; summa
 
   return (
     <div className="screen result" style={{ ['--world' as string]: world.color }}>
+      <div className="back">{backLink}</div>
       <div className={`result-head ${won ? 'won' : 'lost'}`}>
         <h1>{won ? (level.kind === 'boss' ? t('Boss defeated!') : t('Level cleared!')) : t('Not this time')}</h1>
         <Stars n={stars} size={40} />
@@ -216,5 +218,14 @@ function Result({ level, summary, practice, go, onRetry }: { level: Level; summa
         )}
       </div>
     </div>
+  );
+}
+
+/** Labelled "← Levels" link shown on every page inside a level. */
+function BackLink({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button className="back-link" onClick={onClick}>
+      <Icon name="back" size={18} /> {label}
+    </button>
   );
 }

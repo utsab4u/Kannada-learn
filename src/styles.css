@@ -561,9 +561,24 @@ code {
   position: relative;
 }
 .back {
-  position: absolute;
-  left: 12px;
-  top: 16px;
+  text-align: left;
+  margin-bottom: 4px;
+}
+.back-link {
+  background: transparent;
+  border: none;
+  padding: 6px 8px 6px 2px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.back-link:hover {
+  color: var(--text);
+  background: #ffffff10;
 }
 .intro-badge {
   width: 96px;

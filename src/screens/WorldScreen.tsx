@@ -24,7 +24,7 @@ export function WorldScreen({ worldId, go }: { worldId: WorldId; go: (r: Route) 
 
   return (
     <div className="screen world" style={{ ['--world' as string]: world.color }}>
-      <TopBar onBack={() => go({ name: 'map' })} onSettings={() => go({ name: 'settings' })} />
+      <TopBar onBack={() => go({ name: 'map' })} onSettings={() => go({ name: 'settings', from: { name: 'world', world: worldId } })} />
       <section className="world-head">
         <div className="world-kn big">{world.kn}</div>
         <h1>{world.name}</h1>

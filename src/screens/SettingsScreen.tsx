@@ -9,7 +9,8 @@ import { t } from '../i18n';
 import type { Route } from './routes';
 
 /** Preferences, audio checks, optional LLM, and progress management. */
-export function SettingsScreen({ go }: { go: (r: Route) => void }) {
+/** Settings; Back returns to the screen it was opened from. */
+export function SettingsScreen({ go, back }: { go: (r: Route) => void; back: Route }) {
   const s = useGame();
   const set = (patch: Partial<Settings>) => s.updateSettings(patch);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -18,7 +19,7 @@ export function SettingsScreen({ go }: { go: (r: Route) => void }) {
 
   return (
     <div className="screen settings">
-      <TopBar onBack={() => go({ name: 'map' })} onSettings={() => undefined} />
+      <TopBar onBack={() => go(back)} onSettings={() => undefined} />
       <h1>{t('Settings')}</h1>
 
       <section className="card">

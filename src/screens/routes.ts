@@ -6,4 +6,4 @@ export type Route =
   | { readonly name: 'world'; readonly world: WorldId }
   | { readonly name: 'level'; readonly levelId: string }
   | { readonly name: 'practice' }
-  | { readonly name: 'settings' };
+  | { readonly name: 'settings'; readonly from?: Route };
