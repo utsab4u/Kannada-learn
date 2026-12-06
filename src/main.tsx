@@ -1,7 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { setPlayerName } from './content';
+import { useGame } from './store/game';
 import './styles.css';
+
+// NPCs address the player by name: personalise content now and whenever the name changes.
+setPlayerName(useGame.getState().name);
+useGame.subscribe((s, prev) => s.name !== prev.name && setPlayerName(s.name));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -91,6 +91,53 @@ export function transliterate(text: string): string {
   return out;
 }
 
+// ASCII → Kannada script, used only to make TTS say the player's name (longest spellings first).
+const TO_KN_VOWELS: readonly (readonly [string, string, string])[] = [
+  ['aa', 'ಆ', 'ಾ'], ['ee', 'ಈ', 'ೀ'], ['ii', 'ಈ', 'ೀ'], ['oo', 'ಊ', 'ೂ'], ['uu', 'ಊ', 'ೂ'], ['ai', 'ಐ', 'ೈ'], ['au', 'ಔ', 'ೌ'],
+  ['a', 'ಅ', ''], ['i', 'ಇ', 'ಿ'], ['u', 'ಉ', 'ು'], ['e', 'ಎ', 'ೆ'], ['o', 'ಒ', 'ೊ'],
+];
+const TO_KN_CONSONANTS: readonly (readonly [string, string])[] = [
+  ['chh', 'ಛ'], ['kh', 'ಖ'], ['gh', 'ಘ'], ['ch', 'ಚ'], ['jh', 'ಝ'], ['th', 'ತ'], ['dh', 'ಧ'], ['ph', 'ಫ'], ['bh', 'ಭ'], ['sh', 'ಶ'],
+  ['k', 'ಕ'], ['g', 'ಗ'], ['c', 'ಕ'], ['q', 'ಕ'], ['j', 'ಜ'], ['z', 'ಜ'], ['t', 'ತ'], ['d', 'ದ'], ['n', 'ನ'], ['p', 'ಪ'], ['f', 'ಫ'],
+  ['b', 'ಬ'], ['m', 'ಮ'], ['y', 'ಯ'], ['r', 'ರ'], ['l', 'ಲ'], ['v', 'ವ'], ['w', 'ವ'], ['s', 'ಸ'], ['h', 'ಹ'],
+];
+
+/**
+ * Best-effort phonetic spelling of a romanised name in Kannada script ("Utsab" → "ಉತ್ಸಬ್"),
+ * so the Kannada voice pronounces it instead of spelling English letters. Other scripts pass through.
+ */
+export function toKannadaScript(text: string): string {
+  if (!/^[\sA-Za-z'.-]+$/.test(text)) return text;
+  return text
+    .toLowerCase()
+    .replace(/x/g, 'ks')
+    .replace(/([^aeiou\s])y\b/g, '$1i') // "Andy" → "andi"
+    .split(/\s+/)
+    .map((word) => {
+      let out = '';
+      let afterConsonant = false;
+      for (let i = 0; i < word.length; ) {
+        const v = TO_KN_VOWELS.find(([a]) => word.startsWith(a, i));
+        if (v) {
+          out += afterConsonant ? v[2] : v[1];
+          afterConsonant = false;
+          i += v[0].length;
+          continue;
+        }
+        const c = TO_KN_CONSONANTS.find(([a]) => word.startsWith(a, i));
+        if (c) {
+          out += (afterConsonant ? VIRAMA : '') + c[1];
+          afterConsonant = true;
+          i += c[0].length;
+          continue;
+        }
+        i++; // apostrophes, dots, hyphens
+      }
+      return afterConsonant ? out + VIRAMA : out;
+    })
+    .join(' ');
+}
+
 const ONES = [
   'sonne', 'ondu', 'eradu', 'mooru', 'naalku', 'aidu', 'aaru', 'elu', 'entu', 'ombattu',
   'hattu', 'hannondu', 'hanneradu', 'hadimooru', 'hadinaalku', 'hadinaidu', 'hadinaaru',

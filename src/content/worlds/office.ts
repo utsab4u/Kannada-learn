@@ -436,7 +436,7 @@ export const officeWorld: WorldContent = {
         'Monday, 10:10 am. You rush into the stand-up room on the 4th floor of a Bellandur tech park. Ramesh, your team lead, looks up from his laptop.',
       turns: [
         {
-          npc: { kn: 'ಏನ್ Alex, ಲೇಟ್ ಆಯ್ತು?', tr: 'en Alex, late aaytu?', en: 'What happened, Alex, you\'re late?' },
+          npc: { kn: 'ಏನ್ {NAME}, ಲೇಟ್ ಆಯ್ತು?', tr: 'en {NAME}, late aaytu?', en: 'What happened, {NAME}, you\'re late?' },
           goal: 'Apologise and say there was a lot of traffic.',
           accept: [
             '[(sorry|kshamisi)] [(sir|ramesh)] traffic (jaasti|tumba) ittu',
@@ -506,7 +506,7 @@ export const officeWorld: WorldContent = {
         "12:40 pm. Kavya from your team leans over your desk. You're buried in a code review, but your stomach disagrees.",
       turns: [
         {
-          npc: { kn: 'ಹಾಯ್ Alex! ಊಟ ಆಯ್ತಾ?', tr: 'hi Alex! oota aayta?', en: 'Hi Alex! Had lunch?' },
+          npc: { kn: 'ಹಾಯ್ {NAME}! ಊಟ ಆಯ್ತಾ?', tr: 'hi {NAME}! oota aayta?', en: 'Hi {NAME}! Had lunch?' },
           goal: "Say not yet.",
           accept: ['[illa] innu (illa|aagilla)'],
           model: 'innu illa',
@@ -570,7 +570,7 @@ export const officeWorld: WorldContent = {
         "Thursday, 6:30 pm, a glass cabin overlooking the ORR. Shankar Sir has a client escalation, a deadline and suspicious plans for your weekend. Stay polite — use \"neevu\" forms — but don't give up your Saturday.",
       turns: [
         {
-          npc: { kn: 'Alex, ಬನ್ನಿ ಕೂತ್ಕೊಳ್ಳಿ. ಹೇಗಿದೀರಾ?', tr: 'Alex, banni kootkolli. hegideera?', en: 'Alex, come, sit. How are you?' },
+          npc: { kn: '{NAME}, ಬನ್ನಿ ಕೂತ್ಕೊಳ್ಳಿ. ಹೇಗಿದೀರಾ?', tr: '{NAME}, banni kootkolli. hegideera?', en: '{NAME}, come, sit. How are you?' },
           goal: "Say you're fine (and politely ask about him).",
           accept: ['[naanu] (chennaagideeni|chennaagiddeeni) [sir] [neevu] [hegideera]'],
           model: 'chennaagideeni sir, neevu?',
@@ -644,9 +644,9 @@ export const officeWorld: WorldContent = {
         },
       ],
       outro: {
-        kn: 'ಸೂಪರ್ Alex! ಶನಿವಾರ ಆರಾಮಾಗಿರಿ. ಸೋಮವಾರ ಸಿಗೋಣ.',
-        tr: 'super Alex! shanivaara aaraamaagiri. somavaara sigona.',
-        en: 'Super, Alex! Relax on Saturday. See you Monday.',
+        kn: 'ಸೂಪರ್ {NAME}! ಶನಿವಾರ ಆರಾಮಾಗಿರಿ. ಸೋಮವಾರ ಸಿಗೋಣ.',
+        tr: 'super {NAME}! shanivaara aaraamaagiri. somavaara sigona.',
+        en: 'Super, {NAME}! Relax on Saturday. See you Monday.',
       },
     },
   ],
@@ -730,7 +730,7 @@ export const officeWorld: WorldContent = {
     npcRole: 'Colleague from the QA team',
     setting:
       "11 am at the 5th-floor pantry, waiting for the coffee machine. Suresh, a friendly colleague, is in a chatty mood. Explain why you were late, find out when today's meeting is, fix a lunch plan and share your weekend plan.",
-    opening: { kn: 'ಹಾಯ್ Alex! ಏನ್ ಸಮಾಚಾರ?', tr: 'hi Alex! en samaachaara?', en: "Hi Alex! What's up?" },
+    opening: { kn: 'ಹಾಯ್ {NAME}! ಏನ್ ಸಮಾಚಾರ?', tr: 'hi {NAME}! en samaachaara?', en: "Hi {NAME}! What's up?" },
     goals: [
       { id: 'late', en: 'Explain why you were late this morning' },
       { id: 'meeting', en: "Ask when today's meeting is" },

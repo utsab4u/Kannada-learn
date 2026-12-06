@@ -10,6 +10,9 @@
  *   [x]                  optional segment
  *   {CATEGORY}           slot: matches any VocabItem whose `category` is CATEGORY
  *                        (the player's learned words are preferred)
+ *   {NAME}               the player's own name. Accepts any non-vocabulary word (unvalidated, because
+ *                        recognisers mangle names), so always anchor it: "nanna hesaru {NAME}", never "[naanu] {NAME}".
+ *                        In all other text fields `{NAME}` is replaced with the player's name.
  *
  *   Spaces are NOT significant during matching (keys are compared space-stripped),
  *   so suffixes may be written attached or detached:  {PLACE}(ge|ige|kke) hogi

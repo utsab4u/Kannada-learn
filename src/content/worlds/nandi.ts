@@ -436,7 +436,7 @@ export const nandiWorld: WorldContent = {
         'Friday, 10 p.m. Pooja calls: the weekend is free and she is bored. Convince her to do a sunrise trip to Nandi Hills — and give good reasons.',
       turns: [
         {
-          npc: { kn: 'ಹಲೋ ಅಲೆಕ್ಸ್! ಏನ್ ಸಮಾಚಾರ? ನಾಳೆ ಏನ್ ಪ್ಲಾನ್?', tr: 'hello alex! en samaachaara? naale en plan?', en: 'Hello Alex! What\'s up? What\'s the plan tomorrow?' },
+          npc: { kn: 'ಹಲೋ {NAME}! ಏನ್ ಸಮಾಚಾರ? ನಾಳೆ ಏನ್ ಪ್ಲಾನ್?', tr: 'hello {NAME}! en samaachaara? naale en plan?', en: 'Hello {NAME}! What\'s up? What\'s the plan tomorrow?' },
           goal: 'Suggest going to Nandi Hills tomorrow.',
           accept: ['[naale] (nandi betta|nandi hills)(kke|ge|akke) hogona [(banni|baa)]', '[naale] (nandi betta|nandi hills)(kke|ge|akke) hogonva'],
           model: 'naale nandi bettakke hogona',
@@ -707,7 +707,7 @@ export const nandiWorld: WorldContent = {
     npcRole: 'Homestay owner at the foot of Nandi Hills',
     setting:
       'Night at a homestay near Chikkaballapura. A campfire crackles, it is cold, and the owner Ramesh loves a long chat. Tell him about your day, share an opinion with a reason, get to know him and plan tomorrow — in any order.',
-    opening: { kn: 'ಬನ್ನಿ ಅಲೆಕ್ಸ್, ಬೆಂಕಿ ಹತ್ರ ಕೂತ್ಕೊಳ್ಳಿ. ಹೇಗಿತ್ತು ಇವತ್ತಿನ ದಿನ?', tr: 'banni alex, benki hattra kootkolli. hegittu ivattina dina?', en: 'Come, Alex, sit by the fire. How was your day today?' },
+    opening: { kn: 'ಬನ್ನಿ {NAME}, ಬೆಂಕಿ ಹತ್ರ ಕೂತ್ಕೊಳ್ಳಿ. ಹೇಗಿತ್ತು ಇವತ್ತಿನ ದಿನ?', tr: 'banni {NAME}, benki hattra kootkolli. hegittu ivattina dina?', en: 'Come, {NAME}, sit by the fire. How was your day today?' },
     goals: [
       { id: 'story', en: 'Tell Ramesh what you did today' },
       { id: 'opinion', en: 'Give your opinion about a place with a reason (yaakandre)' },

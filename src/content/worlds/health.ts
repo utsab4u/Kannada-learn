@@ -444,10 +444,10 @@ export const healthWorld: WorldContent = {
         },
         {
           npc: { kn: 'ನಿಮ್ಮ ಹೆಸರು ಏನು?', tr: 'nimma hesaru enu?', en: 'What is your name?' },
-          goal: 'Tell her your name (Alex).',
-          accept: ['[nanna hesaru] alex', 'alex [anta]', 'nanna hesaru alex [anta]'],
-          model: 'nanna hesaru alex',
-          modelKn: 'ನನ್ನ ಹೆಸರು ಅಲೆಕ್ಸ್',
+          goal: 'Tell her your name ({NAME}).',
+          accept: ['nanna hesaru {NAME} [anta]', 'naanu {NAME}'],
+          model: 'nanna hesaru {NAME}',
+          modelKn: 'ನನ್ನ ಹೆಸರು {NAME}',
         },
         {
           npc: { kn: 'ಏನ್ ಪ್ರಾಬ್ಲಮ್?', tr: 'en problem?', en: 'What’s the problem?' },

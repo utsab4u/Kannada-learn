@@ -425,7 +425,7 @@ export const festivalWorld: WorldContent = {
         'Ugadi morning. Mango leaves hang over every door on your lane. Shantha Aunty, your neighbour, spots you from her doorstep, freshly drawn rangoli at her feet.',
       turns: [
         {
-          npc: { kn: 'ಬಾ ಅಲೆಕ್ಸ್! ಯುಗಾದಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು!', tr: 'baa alex! ugaadi habbada shubhaashayagalu!', en: 'Come, Alex! Happy Ugadi!' },
+          npc: { kn: 'ಬಾ {NAME}! ಯುಗಾದಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು!', tr: 'baa {NAME}! ugaadi habbada shubhaashayagalu!', en: 'Come, {NAME}! Happy Ugadi!' },
           goal: 'Wish her back ("same to you").',
           accept: [
             '(nimagoo|nimgoo|nimgu) [habbada] shubhaashayagalu [aunty]',
@@ -484,7 +484,7 @@ export const festivalWorld: WorldContent = {
           note: 'Still eating, so "chennaagide" (is good). After the meal you would say "chennaagittu" (was good).',
         },
       ],
-      outro: { kn: 'ಒಳ್ಳೇದಾಗ್ಲಿ ಅಲೆಕ್ಸ್. ಹೊಸ ವರ್ಷ ಚೆನ್ನಾಗಿರಲಿ!', tr: 'olledaagli alex. hosa varsha chennaagirali!', en: 'Bless you, Alex. May the new year be good!' },
+      outro: { kn: 'ಒಳ್ಳೇದಾಗ್ಲಿ {NAME}. ಹೊಸ ವರ್ಷ ಚೆನ್ನಾಗಿರಲಿ!', tr: 'olledaagli {NAME}. hosa varsha chennaagirali!', en: 'Bless you, {NAME}. May the new year be good!' },
     },
     {
       id: 'festival.m2',
@@ -556,7 +556,7 @@ export const festivalWorld: WorldContent = {
         "Deepavali night at your friend's family home off Gandhi Bazaar. Lamps on every step, crackers outside. Ramesh Maava pulls up a chair right next to you — he wants to know EVERYTHING.",
       turns: [
         {
-          npc: { kn: 'ಓ, ಅಲೆಕ್ಸ್ ಬಂದ್ರು! ದೀಪಾವಳಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು!', tr: 'o, alex bandru! deepaavali habbada shubhaashayagalu!', en: 'Oh, Alex has come! Happy Deepavali!' },
+          npc: { kn: 'ಓ, {NAME} ಬಂದ್ರು! ದೀಪಾವಳಿ ಹಬ್ಬದ ಶುಭಾಶಯಗಳು!', tr: 'o, {NAME} bandru! deepaavali habbada shubhaashayagalu!', en: 'Oh, {NAME} has come! Happy Deepavali!' },
           goal: 'Wish him back.',
           accept: [
             '(nimagoo|nimgoo|nimgu) [habbada] shubhaashayagalu [(maava|uncle)]',
@@ -614,7 +614,7 @@ export const festivalWorld: WorldContent = {
           ],
           model: 'aunty aduge tumba chennaagide',
           modelKn: 'ಆಂಟಿ ಅಡುಗೆ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ',
-          reply: { kn: 'ಕೇಳಿಸ್ತಾ? ಅಲೆಕ್ಸ್ ನಿನ್ನ ಅಡುಗೆ ಹೊಗಳ್ತಿದಾರೆ!', tr: 'kelistaa? alex ninna aduge hogaltidaare!', en: '(To his wife) Did you hear? Alex is praising your cooking!' },
+          reply: { kn: 'ಕೇಳಿಸ್ತಾ? {NAME} ನಿನ್ನ ಅಡುಗೆ ಹೊಗಳ್ತಿದಾರೆ!', tr: 'kelistaa? {NAME} ninna aduge hogaltidaare!', en: '(To his wife) Did you hear? {NAME} is praising your cooking!' },
         },
         {
           npc: { kn: 'ನಿಮ್ಮ ಅಮ್ಮ-ಅಪ್ಪ ಎಲ್ಲಿದಾರೆ?', tr: 'nimma amma-appa ellidaare?', en: 'Where are your mum and dad?' },
@@ -652,7 +652,7 @@ export const festivalWorld: WorldContent = {
           note: 'Never just "hogteeni" (I\'m going) to elders — "hogi barteeni" promises you will return.',
         },
       ],
-      outro: { kn: 'ಒಳ್ಳೇದಾಗ್ಲಿ! ಮುಂದಿನ ಹಬ್ಬಕ್ಕೂ ಬನ್ನಿ, ಅಲೆಕ್ಸ್.', tr: 'olledaagli! mundina habbakkoo banni, alex.', en: 'Bless you! Come for the next festival too, Alex.' },
+      outro: { kn: 'ಒಳ್ಳೇದಾಗ್ಲಿ! ಮುಂದಿನ ಹಬ್ಬಕ್ಕೂ ಬನ್ನಿ, {NAME}.', tr: 'olledaagli! mundina habbakkoo banni, {NAME}.', en: 'Bless you! Come for the next festival too, {NAME}.' },
     },
   ],
   builds: [
@@ -748,7 +748,7 @@ export const festivalWorld: WorldContent = {
     npcRole: 'Neighbour with a famous doll display',
     setting:
       'Dasara evening in Basavanagudi. Lakshmi Aunty has set up nine steps of gombe (dolls) in her hall and invited the whole lane. You step in, and she is delighted to see you.',
-    opening: { kn: 'ಓ ಅಲೆಕ್ಸ್, ಬಾ ಬಾ! ಗೊಂಬೆ ನೋಡೋಕೆ ಬಂದ್ಯಾ?', tr: 'o alex, baa baa! gombe nodoke bandyaa?', en: 'Oh Alex, come come! Did you come to see the dolls?' },
+    opening: { kn: 'ಓ {NAME}, ಬಾ ಬಾ! ಗೊಂಬೆ ನೋಡೋಕೆ ಬಂದ್ಯಾ?', tr: 'o {NAME}, baa baa! gombe nodoke bandyaa?', en: 'Oh {NAME}, come come! Did you come to see the dolls?' },
     goals: [
       { id: 'wish', en: 'Wish her for the festival' },
       { id: 'compliment', en: 'Compliment her doll display (or anything in her home)' },

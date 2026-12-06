@@ -500,9 +500,9 @@ export const parkWorld: WorldContent = {
         },
       ],
       outro: {
-        kn: 'ಸರಿ ಅಲೆಕ್ಸ್, ನಾಳೆ ಇದೇ ಟೈಮ್‌ಗೆ ಸಿಗೋಣ!',
-        tr: 'sari alex, naale ide timege sigona!',
-        en: 'OK Alex, see you tomorrow, same time!',
+        kn: 'ಸರಿ {NAME}, ನಾಳೆ ಇದೇ ಟೈಮ್‌ಗೆ ಸಿಗೋಣ!',
+        tr: 'sari {NAME}, naale ide timege sigona!',
+        en: 'OK {NAME}, see you tomorrow, same time!',
       },
     },
     {
@@ -515,7 +515,7 @@ export const parkWorld: WorldContent = {
         'Friday night at the PG. Priya wants to drag you to Lalbagh for a picnic — but Bengaluru weather has other plans.',
       turns: [
         {
-          npc: { kn: 'ಅಲೆಕ್ಸ್, ಈ ಭಾನುವಾರ ಫ್ರೀ ಇದೀಯಾ?', tr: 'alex, ee bhaanuvaara free ideeya?', en: 'Alex, are you free this Sunday?' },
+          npc: { kn: '{NAME}, ಈ ಭಾನುವಾರ ಫ್ರೀ ಇದೀಯಾ?', tr: '{NAME}, ee bhaanuvaara free ideeya?', en: '{NAME}, are you free this Sunday?' },
           goal: 'Say yes, you\'re free.',
           accept: ['houdu [naanu] free (ideeni|iddini|idini|iddeeni)', 'houdu free'],
           model: 'houdu, free ideeni',
@@ -586,10 +586,10 @@ export const parkWorld: WorldContent = {
         {
           npc: { kn: 'ಬನ್ನಿ ಬನ್ನಿ! ನಿಮ್ಮ ಹೆಸರೇನು?', tr: 'banni banni! nimma hesarenu?', en: 'Come, come! What\'s your name?' },
           goal: 'Greet her and tell her your name.',
-          accept: ['[namaskaara] (nanna hesaru|naanu) alex', '[namaskaara] nanna hesaru alex [anta]'],
-          model: 'namaskaara, nanna hesaru alex',
-          modelKn: 'ನಮಸ್ಕಾರ, ನನ್ನ ಹೆಸರು ಅಲೆಕ್ಸ್',
-          reply: { kn: 'ಸ್ವಾಗತ ಅಲೆಕ್ಸ್!', tr: 'swaagata alex!', en: 'Welcome, Alex!' },
+          accept: ['[namaskaara] (nanna hesaru|naanu) {NAME}', '[namaskaara] nanna hesaru {NAME} [anta]'],
+          model: 'namaskaara, nanna hesaru {NAME}',
+          modelKn: 'ನಮಸ್ಕಾರ, ನನ್ನ ಹೆಸರು {NAME}',
+          reply: { kn: 'ಸ್ವಾಗತ {NAME}!', tr: 'swaagata {NAME}!', en: 'Welcome, {NAME}!' },
         },
         {
           npc: { kn: 'ಇವತ್ತು ಬಿಸಿಲು ಜಾಸ್ತಿ, ಅಲ್ವಾ?', tr: 'ivattu bisilu jaasti, alva?', en: 'The sun is harsh today, isn\'t it?' },
@@ -648,7 +648,7 @@ export const parkWorld: WorldContent = {
           reply: { kn: 'ಸೂಪರ್! ನಿಮ್ಮ ಫ್ರೆಂಡ್ಸ್‌ನೂ ಕರ್ಕೊಂಡು ಬನ್ನಿ.', tr: 'super! nimma friendsnoo karkondu banni.', en: 'Super! Bring your friends along too.' },
         },
         {
-          npc: { kn: 'ಸರಿ ಅಲೆಕ್ಸ್, ಈಗ ಹೊರಡ್ತೀರಾ?', tr: 'sari alex, eega horadteera?', en: 'OK Alex, are you leaving now?' },
+          npc: { kn: 'ಸರಿ {NAME}, ಈಗ ಹೊರಡ್ತೀರಾ?', tr: 'sari {NAME}, eega horadteera?', en: 'OK {NAME}, are you leaving now?' },
           goal: 'Say goodbye — "OK, see you!" or the polite "I\'ll go and come".',
           accept: ['[(sari|houdu)] sigona', '[(sari|houdu)] (hogbartini|hogi barteeni|hogbarteeni)'],
           model: 'sari, sigona',
@@ -657,9 +657,9 @@ export const parkWorld: WorldContent = {
         },
       ],
       outro: {
-        kn: 'ಅಲೆಕ್ಸ್, ನಿಮ್ಮ ಕನ್ನಡ ಸಖತ್ತಾಗಿದೆ! ಭಾನುವಾರ ಸಿಗೋಣ.',
-        tr: 'alex, nimma kannada sakkattaagide! bhaanuvaara sigona.',
-        en: 'Alex, your Kannada is awesome! See you Sunday.',
+        kn: '{NAME}, ನಿಮ್ಮ ಕನ್ನಡ ಸಖತ್ತಾಗಿದೆ! ಭಾನುವಾರ ಸಿಗೋಣ.',
+        tr: '{NAME}, nimma kannada sakkattaagide! bhaanuvaara sigona.',
+        en: '{NAME}, your Kannada is awesome! See you Sunday.',
       },
     },
   ],

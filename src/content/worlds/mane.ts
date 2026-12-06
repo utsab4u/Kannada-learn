@@ -117,7 +117,7 @@ export const maneWorld: WorldContent = {
           tr: 'naanu',
           en: 'I',
           accept: ['naan'],
-          note: 'Often shortened to "naan" in fast speech: "naan alex".',
+          note: 'Often shortened to "naan" in fast speech: "naan {NAME}".',
           validated: false,
         },
         {
@@ -136,7 +136,7 @@ export const maneWorld: WorldContent = {
           tr: 'nanna hesaru',
           en: 'My name (is) …',
           accept: ['nan hesaru'],
-          note: 'Just add your name: "nanna hesaru Alex". No verb "is" needed in Kannada.',
+          note: 'Just add your name: "nanna hesaru {NAME}". No verb "is" needed in Kannada.',
           validated: false,
         },
         {
@@ -423,7 +423,7 @@ export const maneWorld: WorldContent = {
       npcName: 'Lakshmi Aunty',
       npcRole: 'PG warden',
       setting:
-        'You (Alex) drag your suitcase into a PG on Koramangala 5th Block. Lakshmi Aunty, who runs the place, greets you at the gate.',
+        'You ({NAME}) drag your suitcase into a PG on Koramangala 5th Block. Lakshmi Aunty, who runs the place, greets you at the gate.',
       turns: [
         {
           npc: { kn: 'ನಮಸ್ಕಾರ! ಬನ್ನಿ ಬನ್ನಿ.', tr: 'namaskaara! banni banni.', en: 'Hello! Come in, come in.' },
@@ -435,11 +435,11 @@ export const maneWorld: WorldContent = {
         },
         {
           npc: { kn: 'ನಿಮ್ಮ ಹೆಸರು ಏನು?', tr: 'nimma hesaru enu?', en: 'What is your name?' },
-          goal: 'Tell her your name is Alex.',
-          accept: ['nanna hesaru alex', '[naanu] alex'],
-          model: 'nanna hesaru alex',
-          modelKn: 'ನನ್ನ ಹೆಸರು ಅಲೆಕ್ಸ್',
-          reply: { kn: 'ಓಹ್, ಅಲೆಕ್ಸ್. ಚೆನ್ನಾಗಿದೆ!', tr: 'oh, alex. chennaagide!', en: 'Oh, Alex. Nice!' },
+          goal: 'Tell her your name is {NAME}.',
+          accept: ['nanna hesaru {NAME}', 'naanu {NAME}'],
+          model: 'nanna hesaru {NAME}',
+          modelKn: 'ನನ್ನ ಹೆಸರು {NAME}',
+          reply: { kn: 'ಓಹ್, {NAME}. ಚೆನ್ನಾಗಿದೆ!', tr: 'oh, {NAME}. chennaagide!', en: 'Oh, {NAME}. Nice!' },
         },
         {
           npc: { kn: 'ನಿಮಗೆ ಕನ್ನಡ ಬರುತ್ತಾ?', tr: 'nimage kannada barutta?', en: 'Do you know Kannada?' },
@@ -473,9 +473,9 @@ export const maneWorld: WorldContent = {
         },
       ],
       outro: {
-        kn: 'ಆಯ್ತು ಅಲೆಕ್ಸ್, ಏನಾದ್ರೂ ಬೇಕಾದ್ರೆ ಹೇಳಿ!',
-        tr: 'aaytu alex, enaadru bekaadre heli!',
-        en: 'Alright Alex, tell me if you need anything!',
+        kn: 'ಆಯ್ತು {NAME}, ಏನಾದ್ರೂ ಬೇಕಾದ್ರೆ ಹೇಳಿ!',
+        tr: 'aaytu {NAME}, enaadru bekaadre heli!',
+        en: 'Alright {NAME}, tell me if you need anything!',
       },
     },
     {
@@ -562,13 +562,13 @@ export const maneWorld: WorldContent = {
       turns: [
         {
           npc: { kn: 'ಏನ್ ಸಮಾಚಾರ? ಯಾರು ನೀವು?', tr: 'en samaachaara? yaaru neevu?', en: 'What\'s up? Who are you?' },
-          goal: 'Greet him and tell him your name is Alex.',
+          goal: 'Greet him and tell him your name is {NAME}.',
           accept: [
-            '[namaskaara] [sir|uncle] nanna hesaru alex',
-            '[namaskaara] [sir|uncle] naanu alex',
+            '[namaskaara] [sir|uncle] nanna hesaru {NAME}',
+            '[namaskaara] [sir|uncle] naanu {NAME}',
           ],
-          model: 'namaskaara sir, nanna hesaru alex',
-          modelKn: 'ನಮಸ್ಕಾರ ಸರ್, ನನ್ನ ಹೆಸರು ಅಲೆಕ್ಸ್',
+          model: 'namaskaara sir, nanna hesaru {NAME}',
+          modelKn: 'ನಮಸ್ಕಾರ ಸರ್, ನನ್ನ ಹೆಸರು {NAME}',
           note: 'Owners and older men are addressed as "sir" or "uncle" — never by first name.',
         },
         {
@@ -718,14 +718,14 @@ export const maneWorld: WorldContent = {
     npcName: 'Lakshmi Aunty',
     npcRole: 'PG warden',
     setting:
-      'It\'s 7 pm in the PG dining hall. Lakshmi Aunty is free and curious about the new tenant (you, Alex). Chat with her: introduce yourself, say how you are, tell her about your family and ask for something you need.',
+      'It\'s 7 pm in the PG dining hall. Lakshmi Aunty is free and curious about the new tenant (you, {NAME}). Chat with her: introduce yourself, say how you are, tell her about your family and ask for something you need.',
     opening: {
       kn: 'ಓ, ಬನ್ನಿ ಬನ್ನಿ! ಕೂತ್ಕೊಳ್ಳಿ.',
       tr: 'o, banni banni! kootkolli.',
       en: 'Oh, come in, come in! Have a seat.',
     },
     goals: [
-      { id: 'name', en: 'Tell her your name (Alex)' },
+      { id: 'name', en: 'Tell her your name ({NAME})' },
       { id: 'feeling', en: 'Tell her how you are' },
       { id: 'family', en: 'Tell her about a family member' },
       { id: 'need', en: 'Ask for something you need' },
@@ -744,10 +744,10 @@ export const maneWorld: WorldContent = {
       {
         id: 'name',
         label: 'Say your name',
-        accept: ['nanna hesaru alex', 'naanu alex'],
-        example: 'nanna hesaru alex',
+        accept: ['nanna hesaru {NAME}', 'naanu {NAME}'],
+        example: 'nanna hesaru {NAME}',
         responses: [
-          { kn: 'ಅಲೆಕ್ಸ್! ಚೆನ್ನಾಗಿದೆ ಹೆಸರು.', tr: 'alex! chennaagide hesaru.', en: 'Alex! Nice name.' },
+          { kn: '{NAME}! ಚೆನ್ನಾಗಿದೆ ಹೆಸರು.', tr: '{NAME}! chennaagide hesaru.', en: '{NAME}! Nice name.' },
         ],
         completes: 'name',
       },
@@ -824,7 +824,7 @@ export const maneWorld: WorldContent = {
         accept: ['[sari|aaytu] [aunty] hogi barteeni', '[sari|aaytu] [aunty] (bye|good night)'],
         example: 'sari aunty, hogi barteeni',
         responses: [
-          { kn: 'ಆಯ್ತು, ಗುಡ್ ನೈಟ್ ಅಲೆಕ್ಸ್!', tr: 'aaytu, good night alex!', en: 'Alright, good night Alex!' },
+          { kn: 'ಆಯ್ತು, ಗುಡ್ ನೈಟ್ {NAME}!', tr: 'aaytu, good night {NAME}!', en: 'Alright, good night {NAME}!' },
         ],
         ends: true,
       },

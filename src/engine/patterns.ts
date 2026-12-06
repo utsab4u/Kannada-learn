@@ -2,9 +2,11 @@
  * Parser + expander for answer patterns (syntax documented in `types.ts`).
  *
  *   (a|b)   alternatives      [x]   optional      {CAT}   slot (any word of a category)
+ *   {NAME}  the player's own name: deliberately unvalidated (recognisers mangle names),
+ *           filled with whatever was heard there.
  */
-import { itemsInCategory } from '../content';
-import { compact, infixDistance, phoneticKey } from './phonetics';
+import { allItems, itemsInCategory } from '../content';
+import { compact, infixDistance, phoneticKey, transliterate } from './phonetics';
 
 type Node =
   | { readonly t: 'text'; readonly v: string }
@@ -90,6 +92,30 @@ interface ExpandCtx {
   readonly filter?: SlotFilter;
   /** Compact phonetic keys of what was heard; when present, slot words are pruned to plausible ones. */
   readonly heard?: readonly string[];
+  /** Individual heard words (ASCII), used to fill `{NAME}`. */
+  readonly heardWords?: readonly string[];
+}
+
+let vocabWordKeys: Set<string> | undefined;
+/** Compact keys of every single word the curriculum teaches (a name is never one of them). */
+function isVocabWord(word: string): boolean {
+  vocabWordKeys ??= new Set(
+    allItems().flatMap((it) => [it.tr, ...(it.accept ?? [])].flatMap((s) => s.split(/[^a-z]+/i)).filter(Boolean).map(wordKey)),
+  );
+  return vocabWordKeys.has(wordKey(word));
+}
+
+/** `{NAME}` options: heard words that aren't known vocabulary (+ a following word, for two-word names). Never credited as vocab. */
+function nameWords(ctx: ExpandCtx): Partial[] {
+  const heard = ctx.heardWords ?? [];
+  const opts = new Set<string>();
+  heard.forEach((w, i) => {
+    if (isVocabWord(w)) return;
+    opts.add(w);
+    if (i + 1 < heard.length) opts.add(`${w} ${heard[i + 1]}`);
+  });
+  if (!opts.size) opts.add('name');
+  return [...opts].map((text) => ({ text, slots: [] }));
 }
 
 const wordKeyCache = new Map<string, string>();
@@ -144,7 +170,7 @@ function expandSeq(seq: readonly Node[], ctx: ExpandCtx): Partial[] {
         options = [{ text: '', slots: [] }, ...expandSeq(node.seq, ctx)];
         break;
       case 'slot':
-        options = slotWords(node.cat, ctx);
+        options = node.cat === 'NAME' ? nameWords(ctx) : slotWords(node.cat, ctx);
         break;
     }
     const next: Partial[] = [];
@@ -164,14 +190,20 @@ const cache = new Map<string, Candidate[]>();
 /**
  * Expands patterns into concrete candidates (deduplicated by phonetic key).
  * @param filterKey must change whenever `filter`'s behaviour changes (cache key).
- * @param heard compact keys of recogniser output; prunes slot words so multi-slot patterns stay exact and fast.
+ * @param heard raw recogniser output; prunes slot words so multi-slot patterns stay exact and fast, and fills `{NAME}`.
  */
 export function expandPatterns(patterns: readonly string[], filter?: SlotFilter, filterKey = '', heard?: readonly string[]): Candidate[] {
   const slotted = hasSlots(patterns);
   const cacheKey = `${filterKey}\u0000${slotted && heard ? heard.join('\u0002') : ''}\u0000${patterns.join('\u0001')}`;
   const hit = cache.get(cacheKey);
   if (hit) return hit;
-  const ctx: ExpandCtx = { filter, heard: slotted ? heard : undefined };
+  const ctx: ExpandCtx = slotted && heard
+    ? {
+        filter,
+        heard: heard.map((h) => compact(phoneticKey(h))).filter(Boolean),
+        heardWords: heard.flatMap((h) => transliterate(h).toLowerCase().split(/[^a-z]+/).filter(Boolean)),
+      }
+    : { filter };
   const seen = new Set<string>();
   const out: Candidate[] = [];
   for (const p of patterns) {

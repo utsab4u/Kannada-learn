@@ -150,7 +150,7 @@ function buildTips(verdict: Verdict, diff: readonly WordDiff[], extraChars: numb
 export function evaluate(alternatives: readonly string[], patterns: readonly string[], opts: EvalOptions): EvalResult {
   const heardList = alternatives.map((a) => a.trim()).filter(Boolean);
   const heardCompacts = heardList.map((h) => compact(phoneticKey(h))).filter(Boolean);
-  const candidates = expandPatterns(patterns, opts.slotFilter, opts.slotFilterKey, heardCompacts);
+  const candidates = expandPatterns(patterns, opts.slotFilter, opts.slotFilterKey, heardList);
   if (!heardList.length || !candidates.length) {
     return { verdict: 'wrong', score: 0, heard: heardList[0] ?? '', diff: [], extraChars: 0, tips: ['I didn’t catch anything — tap the mic and speak clearly.'] };
   }

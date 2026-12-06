@@ -1,4 +1,5 @@
 import type { BuildPrompt, Dialogue, FreeTalkScenario, SlotCategory, VocabItem, WorldContent, WorldId } from '../types';
+import { toKannadaScript } from '../engine/phonetics';
 import { maneWorld } from './worlds/mane';
 import { darshiniWorld } from './worlds/darshini';
 import { autoWorld } from './worlds/auto';
@@ -10,8 +11,8 @@ import { festivalWorld } from './worlds/festival';
 import { healthWorld } from './worlds/health';
 import { nandiWorld } from './worlds/nandi';
 
-/** All worlds in progression order. */
-export const WORLDS: readonly WorldContent[] = [
+/** Authored worlds in progression order; text may contain the `{NAME}` placeholder. */
+const AUTHORED: readonly WorldContent[] = [
   maneWorld,
   darshiniWorld,
   autoWorld,
@@ -24,27 +25,59 @@ export const WORLDS: readonly WorldContent[] = [
   nandiWorld,
 ].sort((a, b) => a.order - b.order);
 
-const worldMap = new Map<WorldId, WorldContent>(WORLDS.map((w) => [w.id, w]));
+/** All worlds in progression order, personalised with the player's name (see `setPlayerName`). */
+export let WORLDS: readonly WorldContent[] = AUTHORED;
+let currentName = 'Friend';
+
+/** The name NPCs currently use for the player. */
+export function playerName(): string {
+  return currentName;
+}
+
+const worldMap = new Map<WorldId, WorldContent>();
 const itemMap = new Map<string, VocabItem>();
 const dialogueMap = new Map<string, Dialogue>();
 const buildMap = new Map<string, BuildPrompt>();
 const scenarioMap = new Map<string, FreeTalkScenario>();
 const categoryMap = new Map<SlotCategory, VocabItem[]>();
 
-for (const world of WORLDS) {
-  for (const group of world.groups) {
-    for (const item of group.items) {
-      itemMap.set(item.id, item);
-      if (item.category) {
-        const list = categoryMap.get(item.category) ?? [];
-        list.push(item);
-        categoryMap.set(item.category, list);
+function reindex(): void {
+  [worldMap, itemMap, dialogueMap, buildMap, scenarioMap, categoryMap].forEach((m) => m.clear());
+  for (const world of WORLDS) {
+    worldMap.set(world.id, world);
+    for (const group of world.groups) {
+      for (const item of group.items) {
+        itemMap.set(item.id, item);
+        if (item.category) {
+          const list = categoryMap.get(item.category) ?? [];
+          list.push(item);
+          categoryMap.set(item.category, list);
+        }
       }
     }
+    world.dialogues.forEach((d) => dialogueMap.set(d.id, d));
+    world.builds.forEach((b) => buildMap.set(b.id, b));
+    scenarioMap.set(world.freetalk.id, world.freetalk);
   }
-  world.dialogues.forEach((d) => dialogueMap.set(d.id, d));
-  world.builds.forEach((b) => buildMap.set(b.id, b));
-  scenarioMap.set(world.freetalk.id, world.freetalk);
+}
+reindex();
+
+/**
+ * Replaces `{NAME}` in all content: Kannada script in `kn`/`modelKn` (so TTS says the name),
+ * the name as typed everywhere else. `accept` patterns keep `{NAME}`: it is an unvalidated answer slot.
+ */
+export function setPlayerName(name: string): void {
+  const display = name.trim() || 'Friend';
+  currentName = display;
+  const kn = toKannadaScript(display);
+  const sub = (value: unknown, key: string): unknown => {
+    if (typeof value === 'string') return key === 'accept' ? value : value.replaceAll('{NAME}', key === 'kn' || key === 'modelKn' ? kn : display);
+    if (Array.isArray(value)) return value.map((v) => sub(v, key));
+    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, sub(v, k)]));
+    return value;
+  };
+  WORLDS = sub(AUTHORED, '') as WorldContent[];
+  reindex();
 }
 
 /** Returns the world with the given id (throws for unknown ids — content is static). */
