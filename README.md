@@ -15,6 +15,7 @@ Open it in **Chrome**, the only mainstream browser with Kannada (`kn-IN`) speech
 
 ```bash
 npm run typecheck    # tsc --noEmit
+npm run check:content  # curriculum structure + words used before they're taught (--verbose lists them)
 npm run build        # production build → dist/
 ```
 
@@ -56,6 +57,8 @@ Every prompt lists its accepted answers using a small pattern syntax:
 ```
 (a|b)     alternatives        [x]   optional        {FOOD}   any word in a category
 e.g.  [nanage] ondu {DRINK} (kodi|kodu|beku)
+{NAME}    your own name: NPCs address you by it (spoken in Kannada script), and when you say it,
+          any name counts, because speech recognition often garbles names.
 ```
 
 The speech recogniser returns Kannada script. That script and the authored ASCII patterns are both converted to a lenient **phonetic key**, which ignores differences in vowel length, aspiration and retroflex sounds. Every alternative the recogniser heard is then fuzzy-matched against every accepted version of the answer. As a result:

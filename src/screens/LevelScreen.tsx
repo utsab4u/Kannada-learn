@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { getDialogue, getItem, getScenario, getWorld } from '../content';
 import { describeKind, LEVELS } from '../engine/levels';
+import { newPhrases } from '../engine/coverage';
+import { usePlayParams, useSpeaker } from '../ui/hooks';
 import { completionReward, dayKey, levelFromXp, liveStreak, starsFor } from '../engine/xp';
 import { sttSupported } from '../speech/recognizer';
 import { isLevelUnlocked, useGame } from '../store/game';
@@ -93,6 +95,9 @@ function Intro({ level, practice, onStart, onBack }: { level: Level; practice: b
         .filter(Boolean),
     [level],
   );
+  // Missions / builds may need words no learn level has taught yet: preview them before starting.
+  const phrases = useMemo(() => (practice ? [] : newPhrases(level)), [level, practice]);
+  const say = useSpeaker(usePlayParams(level.hard).rate);
 
   return (
     <div className="screen intro" style={{ ['--world' as string]: world.color }}>
@@ -124,6 +129,22 @@ function Intro({ level, practice, onStart, onBack }: { level: Level; practice: b
               </span>
             ))}
           </div>
+        </div>
+      )}
+      {phrases.length > 0 && (
+        <div className="preview new-phrases">
+          <div className="fb-label">New phrases you'll need: listen first</div>
+          {phrases.map((p) => (
+            <div key={p.tr} className="new-phrase">
+              <button className="icon-btn" onClick={() => void say({ kn: p.kn })} aria-label={`Play: ${p.tr}`} title="Play">
+                <Icon name="speaker" />
+              </button>
+              <div>
+                <div className="tr">{p.tr}</div>
+                <div className="gloss">{p.en}</div>
+              </div>
+            </div>
+          ))}
         </div>
       )}
       {!sttSupported() && (

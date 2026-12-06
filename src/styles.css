@@ -609,6 +609,16 @@ code {
 .preview .chips {
   justify-content: center;
 }
+.new-phrase {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-top: 8px;
+}
 .intro-hint {
   color: var(--muted);
   font-size: 0.8rem;
